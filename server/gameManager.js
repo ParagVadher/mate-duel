@@ -382,12 +382,19 @@ export class GameManager {
       wrongFirstMove,
     });
 
+    const puzzle = room.puzzles[room.currentIndex];
+    const mateIn = puzzle.mateIn || 1;
+    const firstMoveUci = Array.isArray(puzzle.moves) && puzzle.moves[0] ? puzzle.moves[0] : null;
+
     this.emitToSocket(player.id, 'move_ack', {
       puzzleIndex: room.currentIndex,
       outcome: isCorrect ? 'correct' : failOutcome,
       points,
       elapsedMs,
       myScore: player.score,
+      mateIn,
+      solution: puzzle.solution,
+      firstMoveUci,
     });
 
     if (!opponent.isBot && !room.submissions.has(opponent.id)) {

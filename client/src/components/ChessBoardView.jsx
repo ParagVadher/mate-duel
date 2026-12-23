@@ -99,11 +99,17 @@ export function ChessBoardView({
   const myPuzzleStatus =
     puzzleOutcome?.myResult?.status || moveAck?.outcome || null;
 
-  const showIntermissionArrow =
+  const immediateFirstMoveUci =
+    puzzleOutcome?.firstMoveUci || moveAck?.firstMoveUci || null;
+  const immediateSolution =
+    puzzleOutcome?.solution || moveAck?.solution || null;
+
+  // Reveal the solution arrow immediately once THIS player finishes (wrong/timeout).
+  const showSolutionArrow =
     !isReviewing &&
-    phase === 'intermission' &&
+    (phase === 'submitted' || phase === 'intermission') &&
     myPuzzleStatus !== 'correct' &&
-    Boolean(puzzleOutcome?.firstMoveUci);
+    Boolean(immediateFirstMoveUci);
 
   const reviewArrow = useMemo(() => {
     if (!isReviewing || !reviewPuzzle?.firstMoveUci) return null;
@@ -111,24 +117,25 @@ export function ChessBoardView({
   }, [isReviewing, reviewPuzzle]);
 
   const intermissionArrow = useMemo(() => {
-    if (!showIntermissionArrow) return null;
-    return parseUci(puzzleOutcome.firstMoveUci);
-  }, [showIntermissionArrow, puzzleOutcome]);
+    if (!showSolutionArrow) return null;
+    return parseUci(immediateFirstMoveUci);
+  }, [showSolutionArrow, immediateFirstMoveUci]);
 
   const displayFen = useMemo(() => {
     if (isReviewing) return reviewPuzzle.fen;
-    if ((phase === 'checking' || phase === 'submitted') && submittedMove?.resultFen) {
+    if (phase === 'checking' && submittedMove?.resultFen) {
       return submittedMove.resultFen;
     }
-    if (phase === 'intermission' || phase === 'ended') {
+    if (phase === 'submitted' || phase === 'intermission' || phase === 'ended') {
       if (myPuzzleStatus === 'correct' && submittedMove?.resultFen) {
         return submittedMove.resultFen;
       }
-      if (showIntermissionArrow && initialFen) return initialFen;
+      if (showSolutionArrow && initialFen) return initialFen;
+      if (submittedMove?.resultFen) return submittedMove.resultFen;
       if (fen) return fen;
     }
     return activeFen;
-  }, [isReviewing, reviewPuzzle, phase, submittedMove, myPuzzleStatus, showIntermissionArrow, initialFen, fen, activeFen]);
+  }, [isReviewing, reviewPuzzle, phase, submittedMove, myPuzzleStatus, showSolutionArrow, initialFen, fen, activeFen]);
 
   const legalTargets = useMemo(() => {
     if (!isInteractive || !selectedSquare) return [];
@@ -195,23 +202,23 @@ export function ChessBoardView({
       styles[submittedMove.to] = { backgroundColor: highlight };
     }
 
-    if (showIntermissionArrow && intermissionArrow) {
+    if (showSolutionArrow && intermissionArrow) {
       styles[intermissionArrow.from] = { backgroundColor: 'rgba(52, 211, 153, 0.35)' };
       styles[intermissionArrow.to] = { backgroundColor: 'rgba(52, 211, 153, 0.48)' };
     }
 
     return styles;
-  }, [isReviewing, reviewPuzzle, reviewArrow, phase, lastReply, selectedSquare, legalTargets, submittedMove, myPuzzleStatus, showIntermissionArrow, intermissionArrow]);
+  }, [isReviewing, reviewPuzzle, reviewArrow, phase, lastReply, selectedSquare, legalTargets, submittedMove, myPuzzleStatus, showSolutionArrow, intermissionArrow]);
 
   const customArrows = useMemo(() => {
     if (isReviewing && reviewArrow) {
       return [[reviewArrow.from, reviewArrow.to, 'rgba(52, 211, 153, 0.92)']];
     }
-    if (showIntermissionArrow && intermissionArrow) {
+    if (showSolutionArrow && intermissionArrow) {
       return [[intermissionArrow.from, intermissionArrow.to, 'rgba(52, 211, 153, 0.92)']];
     }
     return [];
-  }, [isReviewing, reviewArrow, showIntermissionArrow, intermissionArrow]);
+  }, [isReviewing, reviewArrow, showSolutionArrow, intermissionArrow]);
 
   const attemptMove = (from, to, promotion = null) => {
     if (isReviewing || phase !== 'playing' || !fen) return false;
@@ -328,22 +335,25 @@ export function ChessBoardView({
         </div>
       ) : null}
 
-      {!isReviewing && phase === 'intermission' && puzzleOutcome ? (
+      {!isReviewing &&
+      (phase === 'submitted' || phase === 'intermission') &&
+      immediateSolution &&
+      (puzzleOutcome?.myResult || moveAck) ? (
         <div className="board-banner" aria-live="polite">
           <div
             className={`round-toast ${
-              puzzleOutcome.myResult?.status === 'correct' ? 'correct' : 'missed'
+              myPuzzleStatus === 'correct' ? 'correct' : 'missed'
             }`}
           >
             <span className="tabular">
-              {puzzleOutcome.myResult?.status === 'correct'
-                ? `+${puzzleOutcome.myResult.points} pts`
-                : puzzleOutcome.myResult?.status === 'timeout'
+              {myPuzzleStatus === 'correct'
+                ? `+${puzzleOutcome?.myResult?.points ?? moveAck?.points ?? 0} pts`
+                : myPuzzleStatus === 'timeout'
                   ? 'Time up · 0'
                   : 'Wrong · 0'}
             </span>
             <span className="toast-sep">·</span>
-            <span className="toast-san">{puzzleOutcome.solution}</span>
+            <span className="toast-san">{immediateSolution}</span>
           </div>
         </div>
       ) : null}

@@ -98,7 +98,7 @@ export function SettingsMenu({
               <ThemeIcon theme={theme} />
               <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
             </span>
-            <span className="menu-pill">{theme === 'dark' ? 'Dark' : 'Light'}</span>
+            <span className="menu-value">{theme === 'dark' ? 'Dark' : 'Light'}</span>
           </button>
 
           <button
@@ -111,7 +111,7 @@ export function SettingsMenu({
               <SoundIcon enabled={soundEnabled} />
               <span>Sound effects</span>
             </span>
-            <span className={`menu-pill${soundEnabled ? ' on' : ''}`}>
+            <span className={`menu-value${soundEnabled ? ' on' : ''}`}>
               {soundEnabled ? 'On' : 'Off'}
             </span>
           </button>

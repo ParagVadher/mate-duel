@@ -3,6 +3,7 @@ import { ChessBoardView } from './components/ChessBoardView.jsx';
 import { PlayerBar } from './components/PlayerBar.jsx';
 import { SettingsMenu } from './components/SettingsMenu.jsx';
 import { useGameSocket } from './hooks/useGameSocket.js';
+import { useSoloMode } from './hooks/useSoloMode.js';
 import { loadStoredBoardTheme, saveStoredBoardTheme } from './utils/boardThemes.js';
 import { countryCodeToFlag } from './utils/country.js';
 import { formatRelativeTime } from './utils/historyStorage.js';
@@ -16,7 +17,6 @@ function computeMaxBoardSize() {
   if (typeof window === 'undefined') return 780;
   const isWide = window.innerWidth >= 1080;
   if (isWide) {
-    // Tightly framed hero board with left (280px) + right (330px) rails + compact gaps.
     const horizontalBudget = window.innerWidth - 670;
     const verticalBudget = window.innerHeight - 36;
     return Math.max(380, Math.min(MAX_BOARD_SIZE, Math.floor(Math.min(horizontalBudget, verticalBudget))));
@@ -151,12 +151,56 @@ export default function App() {
     savedMatches,
     soundEnabled,
     toggleSound,
-    // presence,
     waitSeconds,
     joinQueue,
     leaveQueue,
     submitMove,
   } = useGameSocket();
+
+  const solo = useSoloMode(soundEnabled);
+
+  const [mode, setMode] = useState('duel'); // 'duel' | 'solo'
+  const [reviewMatch, setReviewMatch] = useState(null);
+  const [reviewIndex, setReviewIndex] = useState(null);
+  const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
+  const [theme, setTheme] = useState(loadInitialTheme);
+  const [boardTheme, setBoardThemeState] = useState(loadStoredBoardTheme);
+  const [boardSize, setBoardSize] = useState(loadSavedBoardSize);
+  const [maxBoardSize, setMaxBoardSize] = useState(computeMaxBoardSize);
+
+  const isSolo = mode === 'solo';
+
+  const switchMode = (nextMode) => {
+    if (nextMode === mode) return;
+    unlockAudio();
+    setShowHistoryDrawer(false);
+    setReviewMatch(null);
+    setReviewIndex(null);
+    if (nextMode === 'solo') {
+      if (phase === 'queuing') leaveQueue();
+      setMode('solo');
+      if (solo.phase === 'idle') {
+        solo.nextPuzzle();
+      }
+    } else {
+      solo.resetView();
+      setMode('duel');
+    }
+  };
+
+  // Allow Enter / Space to jump to next puzzle in Solo once finished.
+  useEffect(() => {
+    if (!isSolo || solo.phase !== 'done') return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT') return;
+        e.preventDefault();
+        solo.nextPuzzle();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isSolo, solo]);
 
   const handleStartQueue = () => {
     unlockAudio();
@@ -168,13 +212,15 @@ export default function App() {
     submitMove(movePayload);
   };
 
-  const [reviewMatch, setReviewMatch] = useState(null);
-  const [reviewIndex, setReviewIndex] = useState(null);
-  const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
-  const [theme, setTheme] = useState(loadInitialTheme);
-  const [boardTheme, setBoardThemeState] = useState(loadStoredBoardTheme);
-  const [boardSize, setBoardSize] = useState(loadSavedBoardSize);
-  const [maxBoardSize, setMaxBoardSize] = useState(computeMaxBoardSize);
+  const handleSoloMoveSubmit = (movePayload) => {
+    unlockAudio();
+    solo.submitMove(movePayload);
+  };
+
+  const handleSoloNext = () => {
+    unlockAudio();
+    solo.nextPuzzle();
+  };
 
   const setBoardTheme = (id) => {
     setBoardThemeState(id);
@@ -224,31 +270,32 @@ export default function App() {
     }
   }, [phase, reviewMatch, puzzleHistory]);
 
-  const activeSummary = reviewMatch
-    ? {
-        result: reviewMatch.result,
-        reason: reviewMatch.reason,
-        myScore: reviewMatch.myScore,
-        opponentScore: reviewMatch.opponentScore,
-        opponentRating: reviewMatch.opponentRating,
-        previousRating: reviewMatch.previousRating,
-        newRating: reviewMatch.newRating,
-        delta: reviewMatch.delta,
-        history: reviewMatch.history || [],
-      }
-    : phase === 'ended' && roundResult
+  const activeSummary =
+    !isSolo && reviewMatch
       ? {
-          result: roundResult.result,
-          reason: roundResult.reason,
-          myScore,
-          opponentScore,
-          opponentRating,
-          previousRating,
-          newRating: roundResult.newRating,
-          delta: roundResult.delta,
-          history: puzzleHistory,
+          result: reviewMatch.result,
+          reason: reviewMatch.reason,
+          myScore: reviewMatch.myScore,
+          opponentScore: reviewMatch.opponentScore,
+          opponentRating: reviewMatch.opponentRating,
+          previousRating: reviewMatch.previousRating,
+          newRating: reviewMatch.newRating,
+          delta: reviewMatch.delta,
+          history: reviewMatch.history || [],
         }
-      : null;
+      : !isSolo && phase === 'ended' && roundResult
+        ? {
+            result: roundResult.result,
+            reason: roundResult.reason,
+            myScore,
+            opponentScore,
+            opponentRating,
+            previousRating,
+            newRating: roundResult.newRating,
+            delta: roundResult.delta,
+            history: puzzleHistory,
+          }
+        : null;
 
   const isViewingSummary = Boolean(activeSummary);
   const selectedReviewPuzzle =
@@ -256,7 +303,8 @@ export default function App() {
       ? activeSummary.history[reviewIndex]
       : null;
 
-  const inMatch =
+  const inDuelMatch =
+    !isSolo &&
     !reviewMatch &&
     (phase === 'playing' ||
       phase === 'checking' ||
@@ -264,7 +312,51 @@ export default function App() {
       phase === 'intermission' ||
       phase === 'ended');
 
-  const sideToMove = initialFen ? (initialFen.split(' ')[1] === 'b' ? 'black' : 'white') : null;
+  // --- Shared board / timer state depending on active mode ---
+  const soloDurationMs = solo.puzzle?.durationMs || 15000;
+  const soloMateIn = solo.puzzle?.mateIn || 1;
+  const soloFirstMove = solo.puzzle?.moves?.[0] || null;
+  const soloPseudoOutcome =
+    solo.phase === 'done' && solo.puzzle && solo.result
+      ? {
+          solution: solo.puzzle.solution,
+          firstMoveUci: soloFirstMove,
+          mateIn: soloMateIn,
+          myResult: solo.result,
+        }
+      : null;
+
+  const activePhase = isSolo
+    ? solo.phase === 'done'
+      ? 'intermission'
+      : solo.phase
+    : phase;
+  const activeInitialFen = isSolo ? solo.puzzle?.fen || null : initialFen;
+  const activeFen = isSolo ? solo.fen : fen;
+  const activeMateIn = isSolo ? soloMateIn : mateIn;
+  const activeMovesLeft = isSolo ? solo.movesLeft : movesLeft;
+  const activeDurationMs = isSolo ? soloDurationMs : durationMs;
+  const activeRemainingMs = isSolo ? solo.remainingMs : remainingMs;
+  const activeLastReply = isSolo ? solo.lastReply : lastReply;
+  const activeSubmittedMove = isSolo ? solo.submittedMove : submittedMove;
+  const activeMoveAck = isSolo
+    ? solo.result
+      ? {
+          outcome: solo.result.status,
+          points: solo.result.points,
+          solution: solo.puzzle?.solution,
+          firstMoveUci: soloFirstMove,
+        }
+      : null
+    : moveAck;
+  const activePuzzleOutcome = isSolo ? soloPseudoOutcome : puzzleOutcome;
+  const activePuzzleIndex = isSolo ? solo.puzzleNum : puzzleIndex;
+
+  const sideToMove = activeInitialFen
+    ? activeInitialFen.split(' ')[1] === 'b'
+      ? 'black'
+      : 'white'
+    : null;
   const sideLabel = sideToMove === 'black' ? 'Black' : 'White';
   const reviewSideToMove = selectedReviewPuzzle?.fen
     ? selectedReviewPuzzle.fen.split(' ')[1] === 'b'
@@ -272,21 +364,31 @@ export default function App() {
       : 'white'
     : sideToMove;
 
-  const timerActive = !reviewMatch && (phase === 'playing' || phase === 'checking' || phase === 'submitted');
-  const timerPct = timerActive
-    ? Math.max(0, Math.min(100, (remainingMs / durationMs) * 100))
+  // Timer visibly freezes in both Duel ('submitted') and Solo ('done') once player finishes!
+  const timerRunning =
+    !reviewMatch &&
+    (isSolo
+      ? solo.phase === 'playing' || solo.phase === 'checking'
+      : phase === 'playing' || phase === 'checking');
+  const timerVisible =
+    !reviewMatch &&
+    (isSolo
+      ? solo.phase === 'playing' || solo.phase === 'checking' || solo.phase === 'done'
+      : phase === 'playing' || phase === 'checking' || phase === 'submitted');
+  const timerPct = timerVisible
+    ? Math.max(0, Math.min(100, (activeRemainingMs / activeDurationMs) * 100))
     : 0;
-  const elapsedMs = Math.max(0, durationMs - remainingMs);
+  const elapsedMs = Math.max(0, activeDurationMs - activeRemainingMs);
   const hintRevealed = elapsedMs >= 10000;
-  const isLastTenSeconds = remainingMs <= 10000;
+  const isLastTenSeconds = timerVisible && activeRemainingMs <= 10000;
   const timerTone = isLastTenSeconds ? 'urgent' : 'ok';
-  const remainingSeconds = Math.ceil(Math.max(0, remainingMs) / 1000);
+  const remainingSeconds = Math.ceil(Math.max(0, activeRemainingMs) / 1000);
 
   let opponentLabel = 'Opponent';
   let opponentMuted = true;
   let opponentRatingDisplay = opponentRating;
-  let opponentCountryDisplay = inMatch ? opponentCountry : null;
-  let opponentScoreDisplay = inMatch ? opponentScore : null;
+  let opponentCountryDisplay = inDuelMatch ? opponentCountry : null;
+  let opponentScoreDisplay = inDuelMatch ? opponentScore : null;
   let opponentStatus = '';
   let opponentTone = 'default';
 
@@ -337,9 +439,23 @@ export default function App() {
 
   let playerStatus = '';
   let playerTone = 'default';
-  let playerScoreDisplay = inMatch ? myScore : null;
+  let playerScoreDisplay = inDuelMatch ? myScore : null;
 
-  if (reviewMatch) {
+  if (isSolo) {
+    playerScoreDisplay = solo.stats.points;
+    if (solo.phase === 'playing' || solo.phase === 'checking') {
+      playerStatus = `${remainingSeconds}s`;
+      playerTone = isLastTenSeconds ? 'loss' : 'turn';
+    } else if (solo.phase === 'done' && solo.result) {
+      playerStatus =
+        solo.result.status === 'correct'
+          ? `+${solo.result.points}`
+          : solo.result.status === 'timeout'
+            ? 'Time up'
+            : 'Missed';
+      playerTone = solo.result.status === 'correct' ? 'win' : 'loss';
+    }
+  } else if (reviewMatch) {
     playerScoreDisplay = reviewMatch.myScore;
     playerStatus =
       reviewMatch.result === 'win' ? 'Winner' : reviewMatch.result === 'draw' ? 'Tie' : 'Defeated';
@@ -391,20 +507,21 @@ export default function App() {
       : null;
 
   const promptText =
-    movesLeft < mateIn
+    activeMovesLeft < activeMateIn
       ? hintRevealed
-        ? movesLeft === 1
+        ? activeMovesLeft === 1
           ? 'Good! Finish the mate'
-          : `Good! ${movesLeft} moves left`
+          : `Good! ${activeMovesLeft} moves left`
         : 'Good! Keep going'
       : hintRevealed
-        ? `${sideLabel} to move · Mate in ${mateIn}`
+        ? `${sideLabel} to move · Mate in ${activeMateIn}`
         : `${sideLabel} to move · Find checkmate`;
 
   const canOpenHistory =
-    savedMatches.length > 0 && (phase === 'idle' || phase === 'ended');
+    !isSolo && savedMatches.length > 0 && (phase === 'idle' || phase === 'ended');
 
   const handleOpenSavedMatch = (match) => {
+    setMode('duel');
     setReviewMatch(match);
     setReviewIndex(pickInitialReviewIndex(match.history));
     setShowHistoryDrawer(false);
@@ -414,8 +531,35 @@ export default function App() {
     ? Math.min(boardSize, maxBoardSize)
     : maxBoardSize;
   const stats = computeStats(savedMatches);
+  const soloAccuracy =
+    solo.stats.attempted > 0
+      ? `${Math.round((solo.stats.solved / solo.stats.attempted) * 100)}%`
+      : '-';
 
-  const progressBar = inMatch ? (
+  const modeSwitcher = (
+    <div className="mode-switch" role="tablist" aria-label="Game mode">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={!isSolo}
+        className={`mode-tab${!isSolo ? ' active' : ''}`}
+        onClick={() => switchMode('duel')}
+      >
+        Duel
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={isSolo}
+        className={`mode-tab${isSolo ? ' active' : ''}`}
+        onClick={() => switchMode('solo')}
+      >
+        Solo
+      </button>
+    </div>
+  );
+
+  const progressBar = inDuelMatch ? (
     <div
       className="match-progress-bar"
       aria-label={`Puzzle ${Math.min(puzzleIndex + 1, totalPuzzles)} of ${totalPuzzles}`}
@@ -441,7 +585,21 @@ export default function App() {
     </div>
   ) : null;
 
-  const opponentBarNode = (
+  const opponentBarNode = isSolo ? (
+    <div className="solo-banner-card">
+      <div>
+        <div className="solo-title">Solo Practice</div>
+        <div className="solo-sub tabular">
+          {solo.puzzle ? `Puzzle #${solo.puzzleNum}` : 'Timed checkmates'}
+        </div>
+      </div>
+      <div className={`player-status tabular${timerRunning ? (isLastTenSeconds ? ' loss' : ' turn') : ''}`}>
+        {solo.phase === 'playing' || solo.phase === 'checking' || solo.phase === 'done'
+          ? `${remainingSeconds}s`
+          : ''}
+      </div>
+    </div>
+  ) : (
     <PlayerBar
       label={opponentLabel}
       muted={opponentMuted}
@@ -457,24 +615,90 @@ export default function App() {
   const youBarNode = (
     <PlayerBar
       label="You"
-      rating={rating}
+      rating={isSolo ? null : rating}
       country={country}
       score={playerScoreDisplay}
-      sideColor={isViewingSummary || inMatch ? reviewSideToMove : null}
+      sideColor={isSolo || isViewingSummary || inDuelMatch ? reviewSideToMove : null}
       statusText={playerStatus}
       statusTone={playerTone}
       isSelf
-      isActive={!reviewMatch && phase === 'playing'}
+      isActive={isSolo ? solo.phase === 'playing' : !reviewMatch && phase === 'playing'}
     />
   );
 
   const timerNode = (
-    <div className={`timer-track${timerActive ? ' active' : ''}`}>
+    <div className={`timer-track${timerVisible ? ' active' : ''}${timerRunning ? '' : ' frozen'}`}>
       <div className={`timer-fill ${timerTone}`} style={{ width: `${timerPct}%` }} />
     </div>
   );
 
-  const actionContent = (
+  const actionContent = isSolo ? (
+    <section className="action-panel">
+      {solo.phase === 'idle' ? (
+        <button
+          type="button"
+          className="primary-btn"
+          onClick={handleSoloNext}
+          disabled={solo.loading}
+        >
+          {solo.loading ? 'Loading...' : 'Start Solo'}
+        </button>
+      ) : null}
+
+      {solo.phase === 'playing' ? (
+        <div className="prompt-strip">
+          <span className="prompt-main">{promptText}</span>
+          <span className="strip-tail">Wrong = 0 pts</span>
+        </div>
+      ) : null}
+
+      {solo.phase === 'checking' ? (
+        <div className="prompt-strip">
+          <span className="prompt-main">Checking move...</span>
+          <span className="strip-tail">{hintRevealed ? `Mate in ${soloMateIn}` : 'Find checkmate'}</span>
+        </div>
+      ) : null}
+
+      {solo.phase === 'done' && solo.result && solo.puzzle ? (
+        <>
+          <div className={`result-card ${solo.result.status === 'correct' ? 'win' : 'loss'}`}>
+            <div className="result-top">
+              <div className="result-info">
+                <div className="result-title-row">
+                  <span className="result-outcome">
+                    {solo.result.status === 'correct'
+                      ? 'Solved'
+                      : solo.result.status === 'timeout'
+                        ? 'Time up'
+                        : 'Wrong move'}
+                  </span>
+                  <span className="result-reason">Mate in {soloMateIn}</span>
+                </div>
+                <div className="result-line-text">{solo.puzzle.solution}</div>
+              </div>
+              <div className="result-rating tabular">
+                <span className={`rating-delta ${solo.result.status === 'correct' ? 'positive' : 'negative'}`}>
+                  {solo.result.status === 'correct' ? `+${solo.result.points} pts` : '0 pts'}
+                </span>
+                <span className="rating-sub">
+                  {(solo.result.elapsedMs / 1000).toFixed(1)}s
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="primary-btn"
+            onClick={handleSoloNext}
+            disabled={solo.loading}
+          >
+            {solo.loading ? 'Loading...' : 'Next Puzzle'}
+          </button>
+        </>
+      ) : null}
+    </section>
+  ) : (
     <section className="action-panel">
       {!reviewMatch && phase === 'idle' ? (
         <button
@@ -508,13 +732,13 @@ export default function App() {
       ) : null}
 
       {!reviewMatch && phase === 'submitted' ? (
-        <div className="prompt-strip">
+        <div className="prompt-strip solution-strip">
           <span className="prompt-main">
             {moveAck?.outcome === 'correct'
               ? `Checkmate! +${moveAck.points} pts`
-              : moveAck
-                ? 'Wrong move · 0 pts'
-                : 'Move submitted...'}
+              : moveAck?.solution
+                ? moveAck.solution
+                : 'Wrong move · 0 pts'}
           </span>
           <span className="strip-tail">Waiting</span>
         </div>
@@ -627,43 +851,11 @@ export default function App() {
     </section>
   );
 
-  /*
-  const presenceCard =
-    presence.online > 0 ? (
-      <div className="presence-card" aria-label={`${presence.online} people online`}>
-        <span className="presence-count tabular">
-          <span className="presence-dot" aria-hidden="true" />
-          People online: <strong>{presence.online}</strong>
-        </span>
-        {presence.topCountries.length > 0 ? (
-          <div className="presence-flags" aria-label="Top countries online">
-            {presence.topCountries.map((entry) => {
-              const flag = countryCodeToFlag(entry.code);
-              if (!flag) return null;
-              const name = getCountryName(entry.code);
-              return (
-                <span
-                  key={entry.code}
-                  className="presence-flag-item tabular"
-                  title={`${name}: ${entry.count}`}
-                  aria-label={`${name}: ${entry.count}`}
-                >
-                  <span>{flag}</span>
-                  <span className="presence-flag-num">{entry.count}</span>
-                </span>
-              );
-            })}
-          </div>
-        ) : null}
-      </div>
-    ) : null;
-  */
-
   return (
     <main className="app-shell">
       <div className="desktop-layout">
-        {/* Left rail (desktop only): Brand + 3-dot settings + Overview + Rules + Recent Games */}
-        <aside className="side-rail left-rail" aria-label="Brand, stats, and rules">
+        {/* Left rail (desktop only) */}
+        <aside className="side-rail left-rail" aria-label="Brand, mode, stats, and rules">
           <div className="rail-brand-row">
             <div className="brand">
               <BrandMark size={40} />
@@ -682,41 +874,78 @@ export default function App() {
             />
           </div>
 
+          {modeSwitcher}
+
           <div className="rail-card">
-            <h2 className="rail-heading">Overview</h2>
-            <div className="stat-grid">
-              <div className="stat-item">
-                <span className="stat-value tabular">{rating}</span>
-                <span className="stat-label">Rating</span>
+            <h2 className="rail-heading">{isSolo ? 'Solo Stats' : 'Overview'}</h2>
+            {isSolo ? (
+              <div className="stat-grid">
+                <div className="stat-item">
+                  <span className="stat-value tabular">{solo.stats.points}</span>
+                  <span className="stat-label">Points</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-value tabular">{solo.stats.solved}</span>
+                  <span className="stat-label">Solved</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-value tabular">{soloAccuracy}</span>
+                  <span className="stat-label">Accuracy</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-value tabular">{solo.stats.streak}</span>
+                  <span className="stat-label">Streak</span>
+                </div>
               </div>
-              <div className="stat-item">
-                <span className="stat-value tabular">{stats.bestScore}</span>
-                <span className="stat-label">Best / 100</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-value tabular">{stats.total > 0 ? `${stats.winRate}%` : '-'}</span>
-                <span className="stat-label">Win rate</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-value tabular">{stats.streak}</span>
-                <span className="stat-label">Streak</span>
-              </div>
-            </div>
-            {stats.total > 0 ? (
-              <div className="record-line tabular">
-                {stats.wins}W · {stats.losses}L{stats.draws > 0 ? ` · ${stats.draws}D` : ''}
-              </div>
-            ) : null}
+            ) : (
+              <>
+                <div className="stat-grid">
+                  <div className="stat-item">
+                    <span className="stat-value tabular">{rating}</span>
+                    <span className="stat-label">Rating</span>
+                  </div>
+                  <div className="stat-item">
+                    <span className="stat-value tabular">{stats.bestScore}</span>
+                    <span className="stat-label">Best / 100</span>
+                  </div>
+                  <div className="stat-item">
+                    <span className="stat-value tabular">{stats.total > 0 ? `${stats.winRate}%` : '-'}</span>
+                    <span className="stat-label">Win rate</span>
+                  </div>
+                  <div className="stat-item">
+                    <span className="stat-value tabular">{stats.streak}</span>
+                    <span className="stat-label">Streak</span>
+                  </div>
+                </div>
+                {stats.total > 0 ? (
+                  <div className="record-line tabular">
+                    {stats.wins}W · {stats.losses}L{stats.draws > 0 ? ` · ${stats.draws}D` : ''}
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
 
           <div className="rail-card">
             <h2 className="rail-heading">How to Play</h2>
             <ul className="rules-list">
-              <li>5 checkmate puzzles per duel</li>
-              <li>10 to 20 pts based on speed</li>
-              <li>Wrong move or timeout scores 0</li>
-              <li>Depth hint unlocks after 10s</li>
-              <li>Timer turns red under 10s</li>
+              {isSolo ? (
+                <>
+                  <li>Practice checkmates at your pace</li>
+                  <li>10 to 20 pts based on speed</li>
+                  <li>Wrong move or timeout scores 0</li>
+                  <li>Depth hint unlocks after 10s</li>
+                  <li>Press Enter for the next puzzle</li>
+                </>
+              ) : (
+                <>
+                  <li>5 checkmate puzzles per duel</li>
+                  <li>10 to 20 pts based on speed</li>
+                  <li>Wrong move or timeout scores 0</li>
+                  <li>Depth hint unlocks after 10s</li>
+                  <li>Timer turns red under 10s</li>
+                </>
+              )}
             </ul>
           </div>
 
@@ -733,7 +962,7 @@ export default function App() {
           ) : null}
         </aside>
 
-        {/* Center column: Hero Chessboard (mobile also shows compact stacked chrome) */}
+        {/* Center column: Hero Chessboard */}
         <div className="center-stage">
           <div className="mobile-only mobile-header">
             <header className="header">
@@ -764,6 +993,7 @@ export default function App() {
                 />
               </div>
             </header>
+            {modeSwitcher}
             {progressBar}
             {opponentBarNode}
           </div>
@@ -776,18 +1006,18 @@ export default function App() {
             <div className="mobile-only">{timerNode}</div>
 
             <ChessBoardView
-              phase={phase}
-              initialFen={initialFen}
-              fen={fen}
-              puzzleIndex={puzzleIndex}
-              lastReply={lastReply}
-              submittedMove={submittedMove}
-              moveAck={moveAck}
-              puzzleOutcome={puzzleOutcome}
+              phase={activePhase}
+              initialFen={activeInitialFen}
+              fen={activeFen}
+              puzzleIndex={activePuzzleIndex}
+              lastReply={activeLastReply}
+              submittedMove={activeSubmittedMove}
+              moveAck={activeMoveAck}
+              puzzleOutcome={activePuzzleOutcome}
               reviewPuzzle={selectedReviewPuzzle}
               boardTheme={boardTheme}
               waitSeconds={waitSeconds}
-              onSubmitMove={handleMoveSubmit}
+              onSubmitMove={isSolo ? handleSoloMoveSubmit : handleMoveSubmit}
               onResizeBoard={handleResizeBoard}
             >
               {showHistoryDrawer ? (
@@ -848,7 +1078,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* Right rail (desktop only): Bold Opponent top, Action / Review middle, Bold You bottom */}
+        {/* Right rail (desktop only) */}
         <aside className="side-rail right-rail" aria-label="Match panel">
           <div className="right-top-group">
             {opponentBarNode}
@@ -858,8 +1088,6 @@ export default function App() {
           {actionContent}
 
           <div className="rail-spacer" />
-
-          {/* {presenceCard} */}
 
           <div className="right-bottom-group">{youBarNode}</div>
         </aside>

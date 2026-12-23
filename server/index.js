@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { Server } from 'socket.io';
 import { sanitizeRating } from './elo.js';
-import { GameManager } from './gameManager.js';
+import { DURATION_BY_MATE_IN, GameManager } from './gameManager.js';
 import { MatchmakingQueue, sanitizeCountryCode } from './matchmaking.js';
-import { getPuzzleBreakdown, getPuzzleCount } from './puzzles.js';
+import { getPuzzleBreakdown, getPuzzleCount, getRandomPuzzle } from './puzzles.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -134,6 +134,23 @@ app.get('/api/health', (_req, res) => {
     breakdown: getPuzzleBreakdown(),
     queueSize: matchmaking.getSize(),
     activeRooms: gameManager.getActiveRoomCount(),
+  });
+});
+
+app.get('/api/puzzle', (req, res) => {
+  const excludeId = typeof req.query.exclude === 'string' ? req.query.exclude : null;
+  let puzzle = getRandomPuzzle();
+  if (excludeId && puzzle.id === excludeId) {
+    puzzle = getRandomPuzzle();
+  }
+  const mateIn = puzzle.mateIn || 1;
+  res.json({
+    id: puzzle.id,
+    mateIn,
+    fen: puzzle.fen,
+    moves: puzzle.moves,
+    solution: puzzle.solution,
+    durationMs: DURATION_BY_MATE_IN[mateIn] || 15000,
   });
 });
 

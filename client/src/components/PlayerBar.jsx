@@ -14,6 +14,8 @@ export function PlayerBar({
 }) {
   const flag = countryCodeToFlag(country);
   const countryName = getCountryName(country);
+  const hasRating = rating !== null && rating !== undefined;
+  const hasScore = score !== null && score !== undefined;
 
   return (
     <div className={`player-bar${isActive ? ' active-turn' : ''}`}>
@@ -32,14 +34,15 @@ export function PlayerBar({
 
         <div className="player-identity">
           <span className={`player-name${muted ? ' muted' : ''}`}>{label}</span>
-          <div className="player-badges">
-            {rating !== null && rating !== undefined ? (
-              <span className="rating-badge tabular">{rating}</span>
-            ) : null}
-            {score !== null && score !== undefined ? (
-              <span className="score-pill tabular">{score.toLocaleString()} pts</span>
-            ) : null}
-          </div>
+          {hasRating || hasScore ? (
+            <div className="player-submeta tabular">
+              {hasRating ? <span className="player-rating">{rating}</span> : null}
+              {hasRating && hasScore ? <span className="meta-dot" aria-hidden="true">·</span> : null}
+              {hasScore ? (
+                <span className="player-score">{score.toLocaleString()} pts</span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
 

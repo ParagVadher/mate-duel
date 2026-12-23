@@ -320,6 +320,10 @@ test('GameManager validates promotion mate vs non-mating underpromotion', async 
     });
     assert.equal(ack1.outcome, 'wrong');
     assert.equal(ack1.points, 0);
+    const p1Ack = rec.forSocket('p1', 'move_ack')[0].payload;
+    assert.equal(p1Ack.solution, PROMO_WHITE.solution);
+    assert.equal(p1Ack.firstMoveUci, PROMO_WHITE.moves[0]);
+    assert.equal(p1Ack.mateIn, 1);
     assert.equal(ack2.outcome, 'correct');
     assert.ok(ack2.points >= 10 && ack2.points <= 20);
   } finally {

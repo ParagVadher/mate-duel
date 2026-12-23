@@ -199,7 +199,9 @@ export function useGameSocket() {
     socket.on('move_ack', (payload) => {
       clearReplyTimer();
       setMoveAck(payload);
-      // Award points and update the progress pip immediately without waiting for the opponent.
+      // Freeze timer at exact finish moment and award points/pip immediately.
+      const left = Math.max(0, puzzleDeadlineRef.current - Date.now());
+      setRemainingMs(left);
       if (typeof payload.myScore === 'number') {
         setMyScore(payload.myScore);
       }
@@ -209,6 +211,8 @@ export function useGameSocket() {
           next[payload.puzzleIndex] = {
             ...(next[payload.puzzleIndex] || {}),
             puzzleIndex: payload.puzzleIndex,
+            mateIn: payload.mateIn || 1,
+            solution: payload.solution,
             myStatus: payload.outcome === 'correct' ? 'correct' : 'wrong',
             myPoints: payload.points || 0,
           };
@@ -310,7 +314,8 @@ export function useGameSocket() {
   }, [phase]);
 
   useEffect(() => {
-    if (phase !== 'playing' && phase !== 'checking' && phase !== 'submitted') {
+    // Freeze the player's own timer the instant they finish (right or wrong).
+    if (phase !== 'playing' && phase !== 'checking') {
       return undefined;
     }
     const timer = window.setInterval(() => {
