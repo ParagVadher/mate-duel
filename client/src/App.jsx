@@ -308,35 +308,12 @@ export default function App() {
       <div className="game-column">
         <header className="header">
           <div className="brand">
-            <span className="brand-title">Mate Duel</span>
+            <span className="brand-emblem" aria-hidden="true">♞</span>
+            <span className="brand-title">
+              Mate <span className="brand-duel">Duel!</span>
+            </span>
             <span className="brand-tag">M1 to M3</span>
           </div>
-
-          {inMatch ? (
-            <div
-              className="puzzle-progress"
-              aria-label={`Puzzle ${Math.min(puzzleIndex + 1, totalPuzzles)} of ${totalPuzzles}`}
-            >
-              <div className="puzzle-pips">
-                {Array.from({ length: totalPuzzles }).map((_, i) => {
-                  const rec = puzzleHistory[i];
-                  let cls = 'pip';
-                  if (rec) {
-                    cls += rec.myStatus === 'correct' ? ' win' : ' loss';
-                  } else if (
-                    i === puzzleIndex &&
-                    (phase === 'playing' || phase === 'checking' || phase === 'submitted')
-                  ) {
-                    cls += ' active';
-                  }
-                  return <span key={i} className={cls} />;
-                })}
-              </div>
-              <span className="puzzle-counter tabular">
-                {Math.min(puzzleIndex + 1, totalPuzzles)}/{totalPuzzles}
-              </span>
-            </div>
-          ) : null}
 
           <div className="header-right">
             {canOpenHistory ? (
@@ -357,12 +334,34 @@ export default function App() {
             >
               <ThemeIcon theme={theme} />
             </button>
-            <div className="connection-pill">
-              <span className={`connection-dot ${connected ? 'online' : 'offline'}`} />
-              <span>{connected ? 'Live' : 'Offline'}</span>
-            </div>
           </div>
         </header>
+
+        {inMatch ? (
+          <div
+            className="match-progress-bar"
+            aria-label={`Puzzle ${Math.min(puzzleIndex + 1, totalPuzzles)} of ${totalPuzzles}`}
+          >
+            <div className="puzzle-pips">
+              {Array.from({ length: totalPuzzles }).map((_, i) => {
+                const rec = puzzleHistory[i];
+                let cls = 'pip';
+                if (rec) {
+                  cls += rec.myStatus === 'correct' ? ' win' : ' loss';
+                } else if (
+                  i === puzzleIndex &&
+                  (phase === 'playing' || phase === 'checking' || phase === 'submitted')
+                ) {
+                  cls += ' active';
+                }
+                return <span key={i} className={cls} />;
+              })}
+            </div>
+            <span className="puzzle-counter tabular">
+              Puzzle {Math.min(puzzleIndex + 1, totalPuzzles)} of {totalPuzzles}
+            </span>
+          </div>
+        ) : null}
 
         <PlayerBar
           label={opponentLabel}
@@ -464,7 +463,7 @@ export default function App() {
               onClick={joinQueue}
               disabled={!connected}
             >
-              Find Match · 5 Puzzles
+              Start Duel · 5 Puzzles
             </button>
           ) : null}
 
@@ -597,7 +596,7 @@ export default function App() {
                 onClick={joinQueue}
                 disabled={!connected}
               >
-                {reviewMatch ? 'Find Match · 5 Puzzles' : 'New Opponent'}
+                {reviewMatch ? 'Start Duel · 5 Puzzles' : 'New Opponent'}
               </button>
             </>
           ) : null}
