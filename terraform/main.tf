@@ -118,8 +118,13 @@ resource "aws_instance" "app" {
 
     # Clone and build app
     git clone "${var.repo_url}" "$APP_DIR"
+    chmod +x "$APP_DIR/deploy/auto-deploy.sh"
     chown -R ubuntu:ubuntu "$APP_DIR"
     su - ubuntu -c "cd $APP_DIR && npm ci && npm run build"
+
+    # Allow ubuntu to restart only mate-duel during auto-deploy.
+    echo 'ubuntu ALL=(root) NOPASSWD: /usr/bin/systemctl restart mate-duel' > /etc/sudoers.d/mate-duel-deploy
+    chmod 440 /etc/sudoers.d/mate-duel-deploy
 
     # Configure systemd service
     cat <<'SERVICE' > /etc/systemd/system/mate-duel.service
@@ -145,6 +150,10 @@ resource "aws_instance" "app" {
     WantedBy=multi-user.target
     SERVICE
 
+    # Configure auto-deploy timer (polls GitHub main every 60s; zero SSH/secrets needed)
+    cp "$APP_DIR/deploy/mate-duel-deploy.service" /etc/systemd/system/mate-duel-deploy.service
+    cp "$APP_DIR/deploy/mate-duel-deploy.timer" /etc/systemd/system/mate-duel-deploy.timer
+
     # Configure Caddy reverse proxy
     cat <<'CADDY' > /etc/caddy/Caddyfile
     ${local.caddy_site} {
@@ -155,6 +164,7 @@ resource "aws_instance" "app" {
 
     systemctl daemon-reload
     systemctl enable --now mate-duel
+    systemctl enable --now mate-duel-deploy.timer
     systemctl enable --now caddy
     systemctl restart mate-duel caddy
   EOF

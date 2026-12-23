@@ -1,0 +1,12 @@
+[Unit]
+Description=Check GitHub main and auto-deploy Mate Duel updates
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/opt/mate-duel
+ExecStart=/opt/mate-duel/deploy/auto-deploy.sh
+Nice=10
+IOSchedulingClass=idle

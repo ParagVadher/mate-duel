@@ -42,12 +42,21 @@ fi
 chown -R ubuntu:ubuntu "$APP_DIR"
 su - ubuntu -c "cd $APP_DIR && npm ci && npm run build"
 
+chmod +x "$APP_DIR/deploy/auto-deploy.sh"
+
+# Allow ubuntu to restart only the mate-duel service without a password prompt.
+echo 'ubuntu ALL=(root) NOPASSWD: /usr/bin/systemctl restart mate-duel' > /etc/sudoers.d/mate-duel-deploy
+chmod 440 /etc/sudoers.d/mate-duel-deploy
+
 cp "$APP_DIR/deploy/mate-duel.service" /etc/systemd/system/mate-duel.service
+cp "$APP_DIR/deploy/mate-duel-deploy.service" /etc/systemd/system/mate-duel-deploy.service
+cp "$APP_DIR/deploy/mate-duel-deploy.timer" /etc/systemd/system/mate-duel-deploy.timer
 cp "$APP_DIR/deploy/Caddyfile" /etc/caddy/Caddyfile
 
 systemctl daemon-reload
 systemctl enable --now mate-duel
+systemctl enable --now mate-duel-deploy.timer
 systemctl enable --now caddy
 systemctl restart mate-duel caddy
 
-echo "Deployed! Check status with: systemctl status mate-duel caddy"
+echo "Deployed! Check status with: systemctl status mate-duel mate-duel-deploy.timer caddy"
