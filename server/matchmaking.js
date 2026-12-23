@@ -1,4 +1,5 @@
-export const DEFAULT_BOT_FALLBACK_MS = 5000;
+export const DEFAULT_BOT_FALLBACK_MIN_MS = 3000;
+export const DEFAULT_BOT_FALLBACK_MAX_MS = 7000;
 export const DEFAULT_BOT_MIN_DELAY_MS = 4000;
 export const DEFAULT_BOT_MAX_DELAY_MS = 12000;
 
@@ -23,7 +24,9 @@ export class MatchmakingQueue {
   constructor({
     onHumanMatch,
     onBotMatch,
-    botFallbackMs = DEFAULT_BOT_FALLBACK_MS,
+    botFallbackMs = null,
+    botFallbackMinMs = DEFAULT_BOT_FALLBACK_MIN_MS,
+    botFallbackMaxMs = DEFAULT_BOT_FALLBACK_MAX_MS,
     botMinDelayMs = DEFAULT_BOT_MIN_DELAY_MS,
     botMaxDelayMs = DEFAULT_BOT_MAX_DELAY_MS,
     rng = Math.random,
@@ -31,12 +34,23 @@ export class MatchmakingQueue {
     this.onHumanMatch = onHumanMatch;
     this.onBotMatch = onBotMatch;
     this.botFallbackMs = botFallbackMs;
+    this.botFallbackMinMs = botFallbackMinMs;
+    this.botFallbackMaxMs = botFallbackMaxMs;
     this.botMinDelayMs = botMinDelayMs;
     this.botMaxDelayMs = botMaxDelayMs;
     this.rng = rng;
 
     /** @type {Array<{ socketId: string, rating: number, joinedAt: number, botTimer: NodeJS.Timeout | null }>} */
     this.queue = [];
+  }
+
+  nextBotFallbackMs() {
+    if (typeof this.botFallbackMs === 'number') {
+      return this.botFallbackMs;
+    }
+    return Math.round(
+      this.botFallbackMinMs + this.rng() * (this.botFallbackMaxMs - this.botFallbackMinMs),
+    );
   }
 
   /**
@@ -80,7 +94,7 @@ export class MatchmakingQueue {
 
     incoming.botTimer = setTimeout(() => {
       this.handleBotFallback(socketId);
-    }, this.botFallbackMs);
+    }, this.nextBotFallbackMs());
 
     this.queue.push(incoming);
     return { status: 'queued' };

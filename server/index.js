@@ -14,12 +14,95 @@ const __dirname = path.dirname(__filename);
 const distDir = path.resolve(__dirname, '..', 'dist');
 
 const PORT = Number(process.env.PORT) || 3001;
+const MAX_CONNECTIONS_PER_IP = Number(process.env.MAX_CONNECTIONS_PER_IP) || 25;
+const SQUARE_RE = /^[a-h][1-8]$/;
+const VALID_PROMOTIONS = new Set(['q', 'r', 'b', 'n']);
+
+function getClientIp(socket) {
+  const cfIp = socket.handshake.headers?.['cf-connecting-ip'];
+  if (typeof cfIp === 'string' && cfIp.trim()) return cfIp.trim();
+  const forwarded = socket.handshake.headers?.['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim();
+  }
+  return socket.handshake.address || 'unknown';
+}
+
+function createRateLimiter(maxEvents, windowMs) {
+  let count = 0;
+  let resetAt = Date.now() + windowMs;
+  return () => {
+    const now = Date.now();
+    if (now >= resetAt) {
+      count = 0;
+      resetAt = now + windowMs;
+    }
+    count += 1;
+    return count <= maxEvents;
+  };
+}
+
+function sanitizeMovePayload(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const { roomId, puzzleIndex, from, to, promotion } = raw;
+  if (typeof roomId !== 'string' || roomId.length === 0 || roomId.length > 64) {
+    return null;
+  }
+  if (typeof from !== 'string' || !SQUARE_RE.test(from)) return null;
+  if (typeof to !== 'string' || !SQUARE_RE.test(to)) return null;
+  if (from === to) return null;
+  if (
+    puzzleIndex !== undefined &&
+    (!Number.isInteger(puzzleIndex) || puzzleIndex < 0 || puzzleIndex > 10)
+  ) {
+    return null;
+  }
+  if (promotion !== undefined && promotion !== null) {
+    if (typeof promotion !== 'string' || !VALID_PROMOTIONS.has(promotion)) {
+      return null;
+    }
+  }
+  return {
+    roomId,
+    puzzleIndex,
+    from,
+    to,
+    ...(promotion ? { promotion } : {}),
+  };
+}
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+// Basic security headers for all HTTP responses.
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data:",
+      "connect-src 'self' ws: wss:",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join('; '),
+  );
+  next();
+});
+
 const server = http.createServer(app);
+
 const allowedOrigins = process.env.CLIENT_ORIGIN
   ? process.env.CLIENT_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean)
-  : ['http://localhost:5173', 'http://127.0.0.1:5173'];
+  : ['https://chess.parag.uk', 'http://localhost:5173', 'http://127.0.0.1:5173'];
 
 const io = new Server(server, {
   maxHttpBufferSize: 16 * 1024,
@@ -61,6 +144,22 @@ if (fs.existsSync(distDir)) {
   });
 }
 
+const connectionsByIp = new Map();
+
+// Guard against basic single-IP connection flooding.
+io.use((socket, next) => {
+  const ip = getClientIp(socket);
+  const current = connectionsByIp.get(ip) || 0;
+  if (current >= MAX_CONNECTIONS_PER_IP) {
+    return next(new Error('Too many connections from this IP'));
+  }
+  connectionsByIp.set(ip, current + 1);
+  socket.data.clientIp = ip;
+  return next();
+});
+
+/*
+// --- Players online / top countries presence tracking (temporarily disabled) ---
 const connectedUsers = new Map(); // socketId -> sanitized country code or null
 let presenceBroadcastTimer = null;
 
@@ -89,42 +188,65 @@ function schedulePresenceBroadcast() {
     io.emit('presence', buildPresencePayload());
   }, 1500);
 }
+*/
 
 io.on('connection', (socket) => {
+  const allowJoinQueue = createRateLimiter(5, 10000);
+  const allowLeaveQueue = createRateLimiter(10, 10000);
+  const allowSubmitMove = createRateLimiter(12, 10000);
+
+  /*
   const cfCountry = socket.handshake.headers?.['cf-ipcountry'];
   const queryCountry = socket.handshake.query?.country;
   const initialCountry = sanitizeCountryCode(cfCountry) || sanitizeCountryCode(queryCountry);
   connectedUsers.set(socket.id, initialCountry);
-
-  // Send immediate snapshot to the joining socket and throttle global updates.
   socket.emit('presence', buildPresencePayload());
   schedulePresenceBroadcast();
+  */
 
   socket.on('join_queue', (payload = {}) => {
-    if (gameManager.isInGame(socket.id)) {
-      return;
-    }
-    const rating = sanitizeRating(payload?.rating);
-    const country =
-      sanitizeCountryCode(payload?.country) || connectedUsers.get(socket.id) || null;
+    if (!allowJoinQueue()) return;
+    if (!payload || typeof payload !== 'object') return;
+    if (gameManager.isInGame(socket.id)) return;
+
+    const rating = sanitizeRating(payload.rating);
+    const cfCountry = socket.handshake.headers?.['cf-ipcountry'];
+    const country = sanitizeCountryCode(cfCountry) || sanitizeCountryCode(payload.country);
+    /*
     if (country && connectedUsers.get(socket.id) !== country) {
       connectedUsers.set(socket.id, country);
       schedulePresenceBroadcast();
     }
+    */
     matchmaking.enqueue(socket.id, rating, country);
   });
 
   socket.on('leave_queue', () => {
+    if (!allowLeaveQueue()) return;
     matchmaking.dequeue(socket.id);
   });
 
-  socket.on('submit_move', (payload = {}) => {
-    gameManager.submitMove(socket.id, payload);
+  socket.on('submit_move', (payload) => {
+    if (!allowSubmitMove()) return;
+    const sanitized = sanitizeMovePayload(payload);
+    if (!sanitized) return;
+    gameManager.submitMove(socket.id, sanitized);
   });
 
   socket.on('disconnect', () => {
+    const ip = socket.data.clientIp;
+    if (ip) {
+      const remaining = (connectionsByIp.get(ip) || 1) - 1;
+      if (remaining <= 0) {
+        connectionsByIp.delete(ip);
+      } else {
+        connectionsByIp.set(ip, remaining);
+      }
+    }
+    /*
     connectedUsers.delete(socket.id);
     schedulePresenceBroadcast();
+    */
     matchmaking.dequeue(socket.id);
     gameManager.handleDisconnect(socket.id);
   });

@@ -87,6 +87,21 @@ test('ELO calculates K=32 win/loss and draw for equal 1200 players', () => {
   assert.equal(sanitizeRating(9999), 3500);
 });
 
+test('Matchmaking randomizes bot fallback delay between 3s and 7s by default', () => {
+  const mmLow = new MatchmakingQueue({
+    onHumanMatch: () => {},
+    onBotMatch: () => {},
+    rng: () => 0,
+  });
+  const mmHigh = new MatchmakingQueue({
+    onHumanMatch: () => {},
+    onBotMatch: () => {},
+    rng: () => 0.999999,
+  });
+  assert.equal(mmLow.nextBotFallbackMs(), 3000);
+  assert.equal(mmHigh.nextBotFallbackMs(), 7000);
+});
+
 test('Matchmaking pairs two humans FIFO and ignores duplicate enqueue', () => {
   const matches = [];
   const mm = new MatchmakingQueue({

@@ -69,7 +69,7 @@ export function useGameSocket() {
   const [puzzleHistory, setPuzzleHistory] = useState([]);
   const [roundResult, setRoundResult] = useState(null);
   const [savedMatches, setSavedMatches] = useState(() => loadMatchHistory());
-  const [presence, setPresence] = useState({ online: 0, topCountries: [] });
+  // const [presence, setPresence] = useState({ online: 0, topCountries: [] });
   const [waitSeconds, setWaitSeconds] = useState(0);
 
   const clearReplyTimer = useCallback(() => {
@@ -95,6 +95,7 @@ export function useGameSocket() {
       setConnected(true);
     });
 
+    /*
     socket.on('presence', (payload) => {
       if (payload && typeof payload.online === 'number') {
         setPresence({
@@ -103,6 +104,7 @@ export function useGameSocket() {
         });
       }
     });
+    */
 
     socket.on('disconnect', () => {
       clearReplyTimer();
@@ -347,7 +349,7 @@ export function useGameSocket() {
     puzzleHistory,
     roundResult,
     savedMatches,
-    presence,
+    // presence,
     waitSeconds,
     joinQueue,
     leaveQueue,

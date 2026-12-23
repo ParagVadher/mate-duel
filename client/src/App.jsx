@@ -7,7 +7,8 @@ import {
   loadStoredBoardTheme,
   saveStoredBoardTheme,
 } from './utils/boardThemes.js';
-import { countryCodeToFlag, getCountryName } from './utils/country.js';
+import { countryCodeToFlag } from './utils/country.js';
+// import { getCountryName } from './utils/country.js';
 import { formatRelativeTime } from './utils/historyStorage.js';
 
 const BOARD_SIZE_STORAGE_KEY = 'mate_duel_board_size_v2';
@@ -167,7 +168,7 @@ export default function App() {
     puzzleHistory,
     roundResult,
     savedMatches,
-    presence,
+    // presence,
     waitSeconds,
     joinQueue,
     leaveQueue,
@@ -634,6 +635,7 @@ export default function App() {
     </section>
   );
 
+  /*
   const presenceCard =
     presence.online > 0 ? (
       <div className="presence-card" aria-label={`${presence.online} people online`}>
@@ -663,6 +665,7 @@ export default function App() {
         ) : null}
       </div>
     ) : null;
+  */
 
   const lastFiveCard = (
     <div className="rail-card last-five-card">
@@ -957,7 +960,7 @@ export default function App() {
 
           <div className="rail-spacer" />
 
-          {presenceCard}
+          {/* {presenceCard} */}
 
           {lastFiveCard}
 
