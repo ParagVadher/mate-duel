@@ -85,29 +85,23 @@ function BrandMark({ size = 38 }) {
       className="brand-logo"
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="8" fill="#10b981" />
+      <rect className="brand-logo-bg" width="32" height="32" />
       <path
+        className="brand-logo-fg"
         d="M9.5 23.5h13v-2h-13v2zm1.3-3.5h10.4l1.1-7.2-3.4 2.3L16 9.2l-2.9 5.9-3.4-2.3 1.1 7.2z"
-        fill="#ffffff"
       />
     </svg>
   );
 }
 
-function formatMatchReason(result, reason) {
+function formatMatchReason(reason) {
   switch (reason) {
-    case 'higher_score':
-      return 'Higher score';
-    case 'lower_score':
-      return 'Outscored';
-    case 'tie':
-      return 'Tied score';
     case 'opponent_disconnected':
       return 'Opponent left';
     case 'disconnect':
       return 'Forfeit';
     default:
-      return result === 'win' ? 'Victory' : result === 'draw' ? 'Draw' : 'Defeat';
+      return '';
   }
 }
 
@@ -536,28 +530,12 @@ export default function App() {
       ? `${Math.round((solo.stats.solved / solo.stats.attempted) * 100)}%`
       : '-';
 
-  const modeSwitcher = (
-    <div className="mode-switch" role="tablist" aria-label="Game mode">
-      <button
-        type="button"
-        role="tab"
-        aria-selected={!isSolo}
-        className={`mode-tab${!isSolo ? ' active' : ''}`}
-        onClick={() => switchMode('duel')}
-      >
-        Duel
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={isSolo}
-        className={`mode-tab${isSolo ? ' active' : ''}`}
-        onClick={() => switchMode('solo')}
-      >
-        Solo
-      </button>
-    </div>
-  );
+  const summaryReasonParts = activeSummary
+    ? [
+        formatMatchReason(activeSummary.reason),
+        reviewMatch ? formatRelativeTime(reviewMatch.playedAt) : '',
+      ].filter(Boolean)
+    : [];
 
   const progressBar = inDuelMatch ? (
     <div
@@ -635,21 +613,39 @@ export default function App() {
   const actionContent = isSolo ? (
     <section className="action-panel">
       {solo.phase === 'idle' ? (
-        <button
-          type="button"
-          className="primary-btn"
-          onClick={handleSoloNext}
-          disabled={solo.loading}
-        >
-          {solo.loading ? 'Loading...' : 'Start Solo'}
-        </button>
+        <>
+          <button
+            type="button"
+            className="primary-btn"
+            onClick={handleSoloNext}
+            disabled={solo.loading}
+          >
+            {solo.loading ? 'Loading...' : 'Start Solo'}
+          </button>
+          <button
+            type="button"
+            className="primary-btn secondary"
+            onClick={() => switchMode('duel')}
+          >
+            Play Duel
+          </button>
+        </>
       ) : null}
 
       {solo.phase === 'playing' ? (
-        <div className="prompt-strip">
-          <span className="prompt-main">{promptText}</span>
-          <span className="strip-tail">Wrong = 0 pts</span>
-        </div>
+        <>
+          <div className="prompt-strip">
+            <span className="prompt-main">{promptText}</span>
+            <span className="strip-tail">Wrong = 0 pts</span>
+          </div>
+          <button
+            type="button"
+            className="primary-btn secondary"
+            onClick={() => switchMode('duel')}
+          >
+            Back to Duel
+          </button>
+        </>
       ) : null}
 
       {solo.phase === 'checking' ? (
@@ -695,20 +691,36 @@ export default function App() {
           >
             {solo.loading ? 'Loading...' : 'Next Puzzle'}
           </button>
+          <button
+            type="button"
+            className="primary-btn secondary"
+            onClick={() => switchMode('duel')}
+          >
+            Play Duel
+          </button>
         </>
       ) : null}
     </section>
   ) : (
     <section className="action-panel">
       {!reviewMatch && phase === 'idle' ? (
-        <button
-          type="button"
-          className="primary-btn"
-          onClick={handleStartQueue}
-          disabled={!connected}
-        >
-          Start Duel
-        </button>
+        <>
+          <button
+            type="button"
+            className="primary-btn"
+            onClick={handleStartQueue}
+            disabled={!connected}
+          >
+            Start Duel
+          </button>
+          <button
+            type="button"
+            className="primary-btn secondary"
+            onClick={() => switchMode('solo')}
+          >
+            Play Solo
+          </button>
+        </>
       ) : null}
 
       {!reviewMatch && phase === 'queuing' ? (
@@ -768,10 +780,9 @@ export default function App() {
                         ? 'Draw'
                         : 'Loss'}
                   </span>
-                  <span className="result-reason">
-                    {formatMatchReason(activeSummary.result, activeSummary.reason)}
-                    {reviewMatch ? ` · ${formatRelativeTime(reviewMatch.playedAt)}` : ''}
-                  </span>
+                  {summaryReasonParts.length > 0 ? (
+                    <span className="result-reason">{summaryReasonParts.join(' · ')}</span>
+                  ) : null}
                 </div>
                 <div className="result-score tabular">
                   {activeSummary.myScore} - {activeSummary.opponentScore} pts
@@ -808,21 +819,18 @@ export default function App() {
                       className={`summary-chip ${item.myStatus === 'correct' ? 'correct' : 'missed'}${reviewIndex === idx ? ' selected' : ''}`}
                       aria-pressed={reviewIndex === idx}
                       onClick={() => setReviewIndex(idx)}
-                      title={`Review puzzle ${idx + 1} (M${item.mateIn || 1}): ${item.solution}`}
+                      title={`Review puzzle ${idx + 1}: ${item.solution}`}
                     >
                       <span className="chip-pts tabular">
                         {item.myStatus === 'correct' ? `+${item.myPoints}` : '0'}
                       </span>
-                      <span className="chip-san">M{item.mateIn || 1}</span>
                     </button>
                   ))}
                 </div>
 
                 {selectedReviewPuzzle ? (
                   <div className="review-detail">
-                    <span className="review-tag">
-                      #{reviewIndex + 1} M{selectedReviewPuzzle.mateIn || 1}
-                    </span>
+                    <span className="review-tag">#{reviewIndex + 1}</span>
                     <span className="review-first">
                       First move:{' '}
                       <strong>{firstSanMove(selectedReviewPuzzle.solution)}</strong>
@@ -842,6 +850,13 @@ export default function App() {
           >
             {reviewMatch ? 'Start Duel' : 'New Opponent'}
           </button>
+          <button
+            type="button"
+            className="primary-btn secondary"
+            onClick={() => switchMode('solo')}
+          >
+            Play Solo
+          </button>
         </>
       ) : null}
 
@@ -855,7 +870,7 @@ export default function App() {
     <main className="app-shell">
       <div className="desktop-layout">
         {/* Left rail (desktop only) */}
-        <aside className="side-rail left-rail" aria-label="Brand, mode, stats, and rules">
+        <aside className="side-rail left-rail" aria-label="Brand, stats, and rules">
           <div className="rail-brand-row">
             <div className="brand">
               <BrandMark size={40} />
@@ -873,8 +888,6 @@ export default function App() {
               align="left"
             />
           </div>
-
-          {modeSwitcher}
 
           <div className="rail-card">
             <h2 className="rail-heading">{isSolo ? 'Solo Stats' : 'Overview'}</h2>
@@ -993,7 +1006,6 @@ export default function App() {
                 />
               </div>
             </header>
-            {modeSwitcher}
             {progressBar}
             {opponentBarNode}
           </div>

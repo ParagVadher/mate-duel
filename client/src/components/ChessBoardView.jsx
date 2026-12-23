@@ -24,7 +24,7 @@ export function ChessBoardView({
   moveAck,
   puzzleOutcome,
   reviewPuzzle = null,
-  boardTheme = 'emerald',
+  boardTheme = 'chestnut',
   waitSeconds,
   onSubmitMove,
   onResizeBoard = null,
@@ -153,15 +153,15 @@ export function ChessBoardView({
     if (isReviewing) {
       if (reviewPuzzle.myFirstWrongMove) {
         styles[reviewPuzzle.myFirstWrongMove.from] = {
-          backgroundColor: 'rgba(248, 113, 113, 0.36)',
+          backgroundColor: 'rgba(212, 101, 92, 0.34)',
         };
         styles[reviewPuzzle.myFirstWrongMove.to] = {
-          backgroundColor: 'rgba(248, 113, 113, 0.46)',
+          backgroundColor: 'rgba(212, 101, 92, 0.44)',
         };
       }
       if (reviewArrow) {
-        styles[reviewArrow.from] = { backgroundColor: 'rgba(52, 211, 153, 0.36)' };
-        styles[reviewArrow.to] = { backgroundColor: 'rgba(52, 211, 153, 0.5)' };
+        styles[reviewArrow.from] = { backgroundColor: 'rgba(150, 181, 109, 0.36)' };
+        styles[reviewArrow.to] = { backgroundColor: 'rgba(150, 181, 109, 0.5)' };
       }
       return styles;
     }
@@ -194,17 +194,17 @@ export function ChessBoardView({
     ) {
       const highlight =
         myPuzzleStatus === 'correct'
-          ? 'rgba(52, 211, 153, 0.44)'
+          ? 'rgba(150, 181, 109, 0.46)'
           : myPuzzleStatus === 'wrong' || myPuzzleStatus === 'invalid'
-            ? 'rgba(248, 113, 113, 0.42)'
-            : 'rgba(251, 191, 36, 0.34)';
+            ? 'rgba(212, 101, 92, 0.42)'
+            : 'rgba(197, 146, 71, 0.36)';
       styles[submittedMove.from] = { backgroundColor: highlight };
       styles[submittedMove.to] = { backgroundColor: highlight };
     }
 
     if (showSolutionArrow && intermissionArrow) {
-      styles[intermissionArrow.from] = { backgroundColor: 'rgba(52, 211, 153, 0.35)' };
-      styles[intermissionArrow.to] = { backgroundColor: 'rgba(52, 211, 153, 0.48)' };
+      styles[intermissionArrow.from] = { backgroundColor: 'rgba(150, 181, 109, 0.36)' };
+      styles[intermissionArrow.to] = { backgroundColor: 'rgba(150, 181, 109, 0.5)' };
     }
 
     return styles;
@@ -212,10 +212,10 @@ export function ChessBoardView({
 
   const customArrows = useMemo(() => {
     if (isReviewing && reviewArrow) {
-      return [[reviewArrow.from, reviewArrow.to, 'rgba(52, 211, 153, 0.92)']];
+      return [[reviewArrow.from, reviewArrow.to, 'rgba(130, 162, 88, 0.92)']];
     }
     if (showSolutionArrow && intermissionArrow) {
-      return [[intermissionArrow.from, intermissionArrow.to, 'rgba(52, 211, 153, 0.92)']];
+      return [[intermissionArrow.from, intermissionArrow.to, 'rgba(130, 162, 88, 0.92)']];
     }
     return [];
   }, [isReviewing, reviewArrow, showSolutionArrow, intermissionArrow]);

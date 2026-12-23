@@ -57,12 +57,12 @@ test('Speed scoring awards 10–20 points linearly by remaining time (max 100 pe
   assert.equal(calculatePuzzleScore(17500, 35000), 15);
 });
 
-test('getPuzzleBreakdown has 3000 puzzles and getRandomPuzzles(5) deals 2 M1 + 2 M2 + 1 M3', () => {
+test('getPuzzleBreakdown has 15000 puzzles and getRandomPuzzles(5) deals 2 M1 + 2 M2 + 1 M3', () => {
   const breakdown = getPuzzleBreakdown();
-  assert.equal(breakdown.total, 3000);
-  assert.equal(breakdown.mateIn1, 1000);
-  assert.equal(breakdown.mateIn2, 1000);
-  assert.equal(breakdown.mateIn3, 1000);
+  assert.equal(breakdown.total, 15000);
+  assert.equal(breakdown.mateIn1, 6000);
+  assert.equal(breakdown.mateIn2, 6000);
+  assert.equal(breakdown.mateIn3, 3000);
 
   const set = getRandomPuzzles(5);
   assert.equal(set.length, 5);

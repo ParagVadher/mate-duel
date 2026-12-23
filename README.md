@@ -6,7 +6,7 @@ A minimalist, real-time 1v1 chess checkmate puzzle duel. Two players race throug
 
 ## Features
 
-- **5-puzzle balanced duels:** Every match deals 2 Mate-in-1, 2 Mate-in-2, and 1 Mate-in-3 puzzles from a verified pool of **3,000 CC0 Lichess puzzles** (balanced White/Black to move).
+- **5-puzzle balanced duels:** Every match deals 2 Mate-in-1, 2 Mate-in-2, and 1 Mate-in-3 puzzles from a verified pool of **15,000 CC0 Lichess puzzles** (balanced White/Black to move).
 - **Delayed depth hint & speed scoring:** The mate depth (`Mate in 1 / 2 / 3`) stays hidden for the first **10 seconds**. Solving earns **10 to 20 points** per puzzle based on speed (max **100** per duel); wrong moves and timeouts score **0**.
 - **Per-puzzle timers:** `15s` (M1), `25s` (M2), `35s` (M3), server-authoritative, turning red in the last **10 seconds**.
 - **Multi-move forced replies:** On M2 and M3 puzzles, each correct move automatically plays the opponent's forced reply independently per player.
@@ -36,7 +36,7 @@ A minimalist, real-time 1v1 chess checkmate puzzle duel. Two players race throug
 - **In-memory state** (`queue` array and `rooms` Map; no database required)
 
 ### Puzzle Data
-- **Lichess Open Puzzle Database** (CC0 public domain) filtered and verified into `server/puzzles.json` (`1,000` M1 + `1,000` M2 + `1,000` M3, `~432 KB`)
+- **Lichess Open Puzzle Database** (CC0 public domain) filtered and verified into `server/puzzles.json` (`6,000` M1 + `6,000` M2 + `3,000` M3, `~2.1 MB`)
 
 ### Infrastructure & Deployment
 - **Terraform** (`hashicorp/aws`) provisioning a single free-tier eligible **AWS EC2** (`t3.micro`, Ubuntu 24.04 LTS, encrypted `gp3`, IMDSv2)
@@ -65,7 +65,7 @@ A minimalist, real-time 1v1 chess checkmate puzzle duel. Two players race throug
 │   ├── gameManager.js       # Rooms, timers, scoring, M1-M3 validation
 │   ├── elo.js               # Standard Elo (K = 32)
 │   ├── puzzles.js           # Balanced puzzle picker
-│   └── puzzles.json         # 3,000 verified CC0 Lichess puzzles
+│   └── puzzles.json         # 15,000 verified CC0 Lichess puzzles
 ├── deploy/                  # EC2 bootstrap, Caddyfile, systemd units, auto-deploy script
 ├── terraform/               # AWS EC2 + Security Group IaC
 ├── scripts/verify_puzzles.js
@@ -85,7 +85,7 @@ npm run dev
 ## Production & Verification
 
 ```bash
-npm run verify:puzzles   # Validates all 3,000 puzzles in server/puzzles.json
+npm run verify:puzzles   # Validates all 15,000 puzzles in server/puzzles.json
 npm test                 # Runs backend unit tests
 npm run build            # Builds frontend into dist/
 npm start                # Serves built app + WebSockets on PORT (default 3001)
