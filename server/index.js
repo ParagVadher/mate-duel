@@ -61,14 +61,56 @@ if (fs.existsSync(distDir)) {
   });
 }
 
+const connectedUsers = new Map(); // socketId -> sanitized country code or null
+let presenceBroadcastTimer = null;
+
+function buildPresencePayload() {
+  const counts = new Map();
+  for (const code of connectedUsers.values()) {
+    if (code) {
+      counts.set(code, (counts.get(code) || 0) + 1);
+    }
+  }
+  const topCountries = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 3)
+    .map(([code, count]) => ({ code, count }));
+
+  return {
+    online: connectedUsers.size,
+    topCountries,
+  };
+}
+
+function schedulePresenceBroadcast() {
+  if (presenceBroadcastTimer) return;
+  presenceBroadcastTimer = setTimeout(() => {
+    presenceBroadcastTimer = null;
+    io.emit('presence', buildPresencePayload());
+  }, 1500);
+}
+
 io.on('connection', (socket) => {
+  const cfCountry = socket.handshake.headers?.['cf-ipcountry'];
+  const queryCountry = socket.handshake.query?.country;
+  const initialCountry = sanitizeCountryCode(cfCountry) || sanitizeCountryCode(queryCountry);
+  connectedUsers.set(socket.id, initialCountry);
+
+  // Send immediate snapshot to the joining socket and throttle global updates.
+  socket.emit('presence', buildPresencePayload());
+  schedulePresenceBroadcast();
+
   socket.on('join_queue', (payload = {}) => {
     if (gameManager.isInGame(socket.id)) {
       return;
     }
     const rating = sanitizeRating(payload?.rating);
-    const cfCountry = socket.handshake.headers?.['cf-ipcountry'];
-    const country = sanitizeCountryCode(payload?.country) || sanitizeCountryCode(cfCountry);
+    const country =
+      sanitizeCountryCode(payload?.country) || connectedUsers.get(socket.id) || null;
+    if (country && connectedUsers.get(socket.id) !== country) {
+      connectedUsers.set(socket.id, country);
+      schedulePresenceBroadcast();
+    }
     matchmaking.enqueue(socket.id, rating, country);
   });
 
@@ -81,6 +123,8 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    connectedUsers.delete(socket.id);
+    schedulePresenceBroadcast();
     matchmaking.dequeue(socket.id);
     gameManager.handleDisconnect(socket.id);
   });

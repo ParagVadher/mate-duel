@@ -69,6 +69,7 @@ export function useGameSocket() {
   const [puzzleHistory, setPuzzleHistory] = useState([]);
   const [roundResult, setRoundResult] = useState(null);
   const [savedMatches, setSavedMatches] = useState(() => loadMatchHistory());
+  const [presence, setPresence] = useState({ online: 0, topCountries: [] });
   const [waitSeconds, setWaitSeconds] = useState(0);
 
   const clearReplyTimer = useCallback(() => {
@@ -86,11 +87,21 @@ export function useGameSocket() {
     const socket = io({
       transports: ['websocket', 'polling'],
       autoConnect: true,
+      query: countryRef.current ? { country: countryRef.current } : undefined,
     });
     socketRef.current = socket;
 
     socket.on('connect', () => {
       setConnected(true);
+    });
+
+    socket.on('presence', (payload) => {
+      if (payload && typeof payload.online === 'number') {
+        setPresence({
+          online: payload.online,
+          topCountries: Array.isArray(payload.topCountries) ? payload.topCountries.slice(0, 3) : [],
+        });
+      }
     });
 
     socket.on('disconnect', () => {
@@ -336,6 +347,7 @@ export function useGameSocket() {
     puzzleHistory,
     roundResult,
     savedMatches,
+    presence,
     waitSeconds,
     joinQueue,
     leaveQueue,

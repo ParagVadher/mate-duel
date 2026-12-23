@@ -7,7 +7,7 @@ import {
   loadStoredBoardTheme,
   saveStoredBoardTheme,
 } from './utils/boardThemes.js';
-import { countryCodeToFlag } from './utils/country.js';
+import { countryCodeToFlag, getCountryName } from './utils/country.js';
 import { formatRelativeTime } from './utils/historyStorage.js';
 
 const BOARD_SIZE_STORAGE_KEY = 'mate_duel_board_size_v2';
@@ -167,6 +167,7 @@ export default function App() {
     puzzleHistory,
     roundResult,
     savedMatches,
+    presence,
     waitSeconds,
     joinQueue,
     leaveQueue,
@@ -633,6 +634,36 @@ export default function App() {
     </section>
   );
 
+  const presenceCard =
+    presence.online > 0 ? (
+      <div className="presence-card" aria-label={`${presence.online} people online`}>
+        <span className="presence-count tabular">
+          <span className="presence-dot" aria-hidden="true" />
+          People online: <strong>{presence.online}</strong>
+        </span>
+        {presence.topCountries.length > 0 ? (
+          <div className="presence-flags" aria-label="Top countries online">
+            {presence.topCountries.map((entry) => {
+              const flag = countryCodeToFlag(entry.code);
+              if (!flag) return null;
+              const name = getCountryName(entry.code);
+              return (
+                <span
+                  key={entry.code}
+                  className="presence-flag-item tabular"
+                  title={`${name}: ${entry.count}`}
+                  aria-label={`${name}: ${entry.count}`}
+                >
+                  <span>{flag}</span>
+                  <span className="presence-flag-num">{entry.count}</span>
+                </span>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+    ) : null;
+
   const lastFiveCard = (
     <div className="rail-card last-five-card">
       <div className="rail-head-row">
@@ -925,6 +956,8 @@ export default function App() {
           {actionContent}
 
           <div className="rail-spacer" />
+
+          {presenceCard}
 
           {lastFiveCard}
 
