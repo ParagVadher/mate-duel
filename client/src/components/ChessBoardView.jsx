@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
+import { getBoardTheme } from '../utils/boardThemes.js';
 import { PromotionPicker } from './PromotionPicker.jsx';
 
 const STARTING_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -23,16 +24,18 @@ export function ChessBoardView({
   moveAck,
   puzzleOutcome,
   reviewPuzzle = null,
-  theme = 'dark',
+  boardTheme = 'emerald',
   waitSeconds,
   onSubmitMove,
   onResizeBoard = null,
   children,
 }) {
   const frameRef = useRef(null);
-  const [boardWidth, setBoardWidth] = useState(540);
+  const [boardWidth, setBoardWidth] = useState(640);
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [pendingPromotion, setPendingPromotion] = useState(null);
+
+  const activeBoardTheme = getBoardTheme(boardTheme);
 
   const handleResizePointerDown = (e) => {
     if (!onResizeBoard || !frameRef.current) return;
@@ -44,12 +47,15 @@ export function ChessBoardView({
     const startWidth = frameRef.current.getBoundingClientRect().width;
 
     const handleMove = (moveEvent) => {
-      // Diagonal drag resizes smoothly; keep inside viewport width.
+      // Diagonal drag resizes smoothly, strictly capped to keep zero scrollbars.
       const deltaX = moveEvent.clientX - startX;
       const deltaY = moveEvent.clientY - startY;
       const delta = Math.abs(deltaY) > Math.abs(deltaX) ? deltaY : deltaX;
-      const maxAllowed = Math.min(760, window.innerWidth - 24);
-      const next = Math.max(320, Math.min(maxAllowed, startWidth + delta));
+      const isWide = window.innerWidth >= 1080;
+      const maxAllowed = isWide
+        ? Math.max(380, Math.min(920, Math.floor(Math.min(window.innerWidth - 670, window.innerHeight - 36))))
+        : Math.max(300, Math.min(640, Math.floor(Math.min(window.innerWidth - 20, window.innerHeight - 300))));
+      const next = Math.max(340, Math.min(maxAllowed, startWidth + delta));
       onResizeBoard(next);
     };
 
@@ -303,10 +309,10 @@ export function ChessBoardView({
         customSquareStyles={customSquareStyles}
         customArrows={customArrows}
         customLightSquareStyle={{
-          backgroundColor: theme === 'light' ? '#f1eadb' : '#e8e1d1',
+          backgroundColor: activeBoardTheme.light,
         }}
         customDarkSquareStyle={{
-          backgroundColor: theme === 'light' ? '#708f6a' : '#6c8967',
+          backgroundColor: activeBoardTheme.dark,
         }}
         animationDuration={140}
       />
