@@ -1,0 +1,5 @@
+# Replace :80 with your real domain (e.g. mateduel.example.com) for automatic HTTPS via Let's Encrypt.
+:80 {
+	encode gzip
+	reverse_proxy 127.0.0.1:3001
+}

@@ -1,0 +1,327 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Chess } from 'chess.js';
+import { Chessboard } from 'react-chessboard';
+import { PromotionPicker } from './PromotionPicker.jsx';
+
+const STARTING_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+function parseUci(uci) {
+  if (typeof uci !== 'string' || uci.length < 4) return null;
+  return {
+    from: uci.slice(0, 2),
+    to: uci.slice(2, 4),
+  };
+}
+
+export function ChessBoardView({
+  phase,
+  initialFen,
+  fen,
+  puzzleIndex,
+  lastReply,
+  submittedMove,
+  moveAck,
+  puzzleOutcome,
+  reviewPuzzle = null,
+  theme = 'dark',
+  waitSeconds,
+  onSubmitMove,
+  children,
+}) {
+  const frameRef = useRef(null);
+  const [boardWidth, setBoardWidth] = useState(460);
+  const [selectedSquare, setSelectedSquare] = useState(null);
+  const [pendingPromotion, setPendingPromotion] = useState(null);
+
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return undefined;
+
+    const updateSize = () => {
+      const next = Math.floor(el.clientWidth);
+      if (next > 0) setBoardWidth(next);
+    };
+
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    setSelectedSquare(null);
+    setPendingPromotion(null);
+  }, [fen, phase, puzzleIndex]);
+
+  const isReviewing = Boolean(reviewPuzzle && reviewPuzzle.fen);
+  const baseFen = isReviewing ? reviewPuzzle.fen : initialFen || fen || STARTING_FEN;
+  const activeFen = isReviewing ? reviewPuzzle.fen : fen || STARTING_FEN;
+  const orientationColor = useMemo(() => (baseFen.split(' ')[1] === 'b' ? 'b' : 'w'), [baseFen]);
+  const sideToMove = useMemo(() => (activeFen.split(' ')[1] === 'b' ? 'b' : 'w'), [activeFen]);
+  const orientation = orientationColor === 'b' ? 'black' : 'white';
+  const isInteractive = !isReviewing && phase === 'playing' && Boolean(fen) && !pendingPromotion;
+
+  const myPuzzleStatus =
+    puzzleOutcome?.myResult?.status || moveAck?.outcome || null;
+
+  const showIntermissionArrow =
+    !isReviewing &&
+    phase === 'intermission' &&
+    myPuzzleStatus !== 'correct' &&
+    Boolean(puzzleOutcome?.firstMoveUci);
+
+  const reviewArrow = useMemo(() => {
+    if (!isReviewing || !reviewPuzzle?.firstMoveUci) return null;
+    return parseUci(reviewPuzzle.firstMoveUci);
+  }, [isReviewing, reviewPuzzle]);
+
+  const intermissionArrow = useMemo(() => {
+    if (!showIntermissionArrow) return null;
+    return parseUci(puzzleOutcome.firstMoveUci);
+  }, [showIntermissionArrow, puzzleOutcome]);
+
+  const displayFen = useMemo(() => {
+    if (isReviewing) return reviewPuzzle.fen;
+    if ((phase === 'checking' || phase === 'submitted') && submittedMove?.resultFen) {
+      return submittedMove.resultFen;
+    }
+    if (phase === 'intermission' || phase === 'ended') {
+      if (myPuzzleStatus === 'correct' && submittedMove?.resultFen) {
+        return submittedMove.resultFen;
+      }
+      if (showIntermissionArrow && initialFen) return initialFen;
+      if (fen) return fen;
+    }
+    return activeFen;
+  }, [isReviewing, reviewPuzzle, phase, submittedMove, myPuzzleStatus, showIntermissionArrow, initialFen, fen, activeFen]);
+
+  const legalTargets = useMemo(() => {
+    if (!isInteractive || !selectedSquare) return [];
+    try {
+      const chess = new Chess(fen);
+      return chess.moves({ square: selectedSquare, verbose: true });
+    } catch {
+      return [];
+    }
+  }, [isInteractive, selectedSquare, fen]);
+
+  const customSquareStyles = useMemo(() => {
+    const styles = {};
+
+    if (isReviewing) {
+      if (reviewPuzzle.myFirstWrongMove) {
+        styles[reviewPuzzle.myFirstWrongMove.from] = {
+          backgroundColor: 'rgba(248, 113, 113, 0.36)',
+        };
+        styles[reviewPuzzle.myFirstWrongMove.to] = {
+          backgroundColor: 'rgba(248, 113, 113, 0.46)',
+        };
+      }
+      if (reviewArrow) {
+        styles[reviewArrow.from] = { backgroundColor: 'rgba(52, 211, 153, 0.36)' };
+        styles[reviewArrow.to] = { backgroundColor: 'rgba(52, 211, 153, 0.5)' };
+      }
+      return styles;
+    }
+
+    if (phase === 'playing' && lastReply) {
+      styles[lastReply.from] = { backgroundColor: 'rgba(251, 191, 36, 0.28)' };
+      styles[lastReply.to] = { backgroundColor: 'rgba(251, 191, 36, 0.4)' };
+    }
+
+    if (phase === 'playing' && selectedSquare) {
+      styles[selectedSquare] = {
+        backgroundColor: 'rgba(251, 191, 36, 0.46)',
+      };
+      for (const move of legalTargets) {
+        styles[move.to] = move.captured
+          ? {
+              background:
+                'radial-gradient(circle, rgba(0,0,0,0) 58%, rgba(20, 24, 28, 0.45) 60%)',
+            }
+          : {
+              background:
+                'radial-gradient(circle, rgba(20, 24, 28, 0.34) 22%, rgba(0,0,0,0) 24%)',
+            };
+      }
+    }
+
+    if (
+      (phase === 'checking' || phase === 'submitted' || phase === 'intermission' || phase === 'ended') &&
+      submittedMove
+    ) {
+      const highlight =
+        myPuzzleStatus === 'correct'
+          ? 'rgba(52, 211, 153, 0.44)'
+          : myPuzzleStatus === 'wrong' || myPuzzleStatus === 'invalid'
+            ? 'rgba(248, 113, 113, 0.42)'
+            : 'rgba(251, 191, 36, 0.34)';
+      styles[submittedMove.from] = { backgroundColor: highlight };
+      styles[submittedMove.to] = { backgroundColor: highlight };
+    }
+
+    if (showIntermissionArrow && intermissionArrow) {
+      styles[intermissionArrow.from] = { backgroundColor: 'rgba(52, 211, 153, 0.35)' };
+      styles[intermissionArrow.to] = { backgroundColor: 'rgba(52, 211, 153, 0.48)' };
+    }
+
+    return styles;
+  }, [isReviewing, reviewPuzzle, reviewArrow, phase, lastReply, selectedSquare, legalTargets, submittedMove, myPuzzleStatus, showIntermissionArrow, intermissionArrow]);
+
+  const customArrows = useMemo(() => {
+    if (isReviewing && reviewArrow) {
+      return [[reviewArrow.from, reviewArrow.to, 'rgba(52, 211, 153, 0.92)']];
+    }
+    if (showIntermissionArrow && intermissionArrow) {
+      return [[intermissionArrow.from, intermissionArrow.to, 'rgba(52, 211, 153, 0.92)']];
+    }
+    return [];
+  }, [isReviewing, reviewArrow, showIntermissionArrow, intermissionArrow]);
+
+  const attemptMove = (from, to, promotion = null) => {
+    if (isReviewing || phase !== 'playing' || !fen) return false;
+    try {
+      const chess = new Chess(fen);
+      const candidates = chess.moves({ square: from, verbose: true }).filter((m) => m.to === to);
+      if (candidates.length === 0) return false;
+
+      const isPromotionMove = candidates.some((m) => Boolean(m.promotion));
+      if (isPromotionMove && !promotion) {
+        setSelectedSquare(null);
+        setPendingPromotion({ from, to });
+        return false;
+      }
+
+      const moveObj = promotion ? { from, to, promotion } : { from, to };
+      const applied = chess.move(moveObj);
+      if (!applied) return false;
+
+      setSelectedSquare(null);
+      setPendingPromotion(null);
+      onSubmitMove({
+        from: applied.from,
+        to: applied.to,
+        promotion: applied.promotion || undefined,
+        resultFen: chess.fen(),
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handlePieceDrop = (sourceSquare, targetSquare) => {
+    if (!isInteractive) return false;
+    return attemptMove(sourceSquare, targetSquare);
+  };
+
+  const handleSquareClick = (square) => {
+    if (!isInteractive || !fen) return;
+
+    if (selectedSquare === square) {
+      setSelectedSquare(null);
+      return;
+    }
+
+    if (selectedSquare) {
+      const moved = attemptMove(selectedSquare, square);
+      if (moved) return;
+    }
+
+    try {
+      const chess = new Chess(fen);
+      const piece = chess.get(square);
+      if (piece && piece.color === sideToMove) {
+        setSelectedSquare(square);
+      } else {
+        setSelectedSquare(null);
+      }
+    } catch {
+      setSelectedSquare(null);
+    }
+  };
+
+  const handlePromotionSelect = (piece) => {
+    if (!pendingPromotion) return;
+    const { from, to } = pendingPromotion;
+    setPendingPromotion(null);
+    attemptMove(from, to, piece);
+  };
+
+  const isWaiting = !isReviewing && (phase === 'idle' || phase === 'queuing');
+  const boardKey = isReviewing
+    ? `rev-${reviewPuzzle.puzzleIndex}-${reviewPuzzle.fen}`
+    : phase === 'idle' || phase === 'queuing'
+      ? 'idle'
+      : `p-${puzzleIndex}`;
+
+  return (
+    <div
+      ref={frameRef}
+      className={`board-frame${isWaiting ? ' waiting-dim' : ''}${!isInteractive ? ' locked' : ''}`}
+    >
+      <Chessboard
+        key={boardKey}
+        id="mate-duel-board"
+        position={displayFen}
+        boardWidth={boardWidth}
+        boardOrientation={orientation}
+        arePiecesDraggable={isInteractive}
+        autoPromoteToQueen={false}
+        onPromotionCheck={() => false}
+        onPieceDrop={handlePieceDrop}
+        onSquareClick={handleSquareClick}
+        customSquareStyles={customSquareStyles}
+        customArrows={customArrows}
+        customLightSquareStyle={{
+          backgroundColor: theme === 'light' ? '#f1eadb' : '#e8e1d1',
+        }}
+        customDarkSquareStyle={{
+          backgroundColor: theme === 'light' ? '#708f6a' : '#6c8967',
+        }}
+        animationDuration={140}
+      />
+
+      {phase === 'queuing' ? (
+        <div className="board-overlay" aria-live="polite">
+          <div className="waiting-chip">
+            <span className="pulse-dot" />
+            <span>
+              Finding opponent… <span className="tabular">{waitSeconds}s</span>
+            </span>
+          </div>
+        </div>
+      ) : null}
+
+      {!isReviewing && phase === 'intermission' && puzzleOutcome ? (
+        <div className="board-banner" aria-live="polite">
+          <div
+            className={`round-toast ${
+              puzzleOutcome.myResult?.status === 'correct' ? 'correct' : 'missed'
+            }`}
+          >
+            <span className="tabular">
+              {puzzleOutcome.myResult?.status === 'correct'
+                ? `+${puzzleOutcome.myResult.points} pts`
+                : puzzleOutcome.myResult?.status === 'timeout'
+                  ? 'Time up · 0'
+                  : 'Wrong · 0'}
+            </span>
+            <span className="toast-sep">·</span>
+            <span className="toast-san">{puzzleOutcome.solution}</span>
+          </div>
+        </div>
+      ) : null}
+
+      {pendingPromotion ? (
+        <PromotionPicker
+          color={sideToMove}
+          onSelect={handlePromotionSelect}
+          onCancel={() => setPendingPromotion(null)}
+        />
+      ) : null}
+
+      {children}
+    </div>
+  );
+}
