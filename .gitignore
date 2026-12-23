@@ -1,10 +1,44 @@
+# Dependencies & build output
 node_modules/
 dist/
+build/
+coverage/
+
+# Environment variables & secrets
 .env
 .env.*
 !.env.example
-.DS_Store
-*.log
 *.pem
 *.key
-coverage/
+*.ppk
+*.p12
+*.pfx
+*.crt
+*.jks
+id_rsa*
+id_ed25519*
+*credentials*.json
+*secret*.json
+.aws/
+aws-credentials*
+
+# Local databases & dumps
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+
+# Logs & temp files
+*.log
+npm-debug.log*
+yarn-error.log*
+tmp/
+.cache/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
