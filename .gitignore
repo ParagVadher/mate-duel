@@ -35,6 +35,15 @@ yarn-error.log*
 tmp/
 .cache/
 
+# Terraform state & local files
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+
 # OS & editor files
 .DS_Store
 Thumbs.db
