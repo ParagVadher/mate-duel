@@ -2,6 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { detectBrowserCountry } from '../utils/country.js';
 import { loadMatchHistory, saveMatchToHistory } from '../utils/historyStorage.js';
+import {
+  loadSoundEnabled,
+  playCorrectSound,
+  playStepSound,
+  playWrongSound,
+  saveSoundEnabled,
+} from '../utils/sounds.js';
 
 const RATING_STORAGE_KEY = 'mate1_duel_rating';
 const DEFAULT_RATING = 1200;
@@ -34,6 +41,7 @@ export function useGameSocket() {
   const socketRef = useRef(null);
   const ratingRef = useRef(loadStoredRating());
   const countryRef = useRef(detectBrowserCountry());
+  const soundEnabledRef = useRef(loadSoundEnabled());
   const previousRatingRef = useRef(ratingRef.current);
   const opponentRatingRef = useRef(null);
   const opponentCountryRef = useRef(null);
@@ -69,8 +77,18 @@ export function useGameSocket() {
   const [puzzleHistory, setPuzzleHistory] = useState([]);
   const [roundResult, setRoundResult] = useState(null);
   const [savedMatches, setSavedMatches] = useState(() => loadMatchHistory());
+  const [soundEnabled, setSoundEnabledState] = useState(soundEnabledRef.current);
   // const [presence, setPresence] = useState({ online: 0, topCountries: [] });
   const [waitSeconds, setWaitSeconds] = useState(0);
+
+  const toggleSound = useCallback(() => {
+    setSoundEnabledState((prev) => {
+      const next = !prev;
+      soundEnabledRef.current = next;
+      saveSoundEnabled(next);
+      return next;
+    });
+  }, []);
 
   const clearReplyTimer = useCallback(() => {
     if (replyTimerRef.current) {
@@ -161,6 +179,9 @@ export function useGameSocket() {
 
     socket.on('move_reply', (payload) => {
       clearReplyTimer();
+      if (soundEnabledRef.current) {
+        playStepSound();
+      }
       // Keep the player's move briefly visible, then animate the forced reply.
       if (payload.afterPlayerFen) {
         setFen(payload.afterPlayerFen);
@@ -178,8 +199,28 @@ export function useGameSocket() {
     socket.on('move_ack', (payload) => {
       clearReplyTimer();
       setMoveAck(payload);
+      // Award points and update the progress pip immediately without waiting for the opponent.
       if (typeof payload.myScore === 'number') {
         setMyScore(payload.myScore);
+      }
+      if (typeof payload.puzzleIndex === 'number') {
+        setPuzzleHistory((prev) => {
+          const next = [...prev];
+          next[payload.puzzleIndex] = {
+            ...(next[payload.puzzleIndex] || {}),
+            puzzleIndex: payload.puzzleIndex,
+            myStatus: payload.outcome === 'correct' ? 'correct' : 'wrong',
+            myPoints: payload.points || 0,
+          };
+          return next;
+        });
+      }
+      if (soundEnabledRef.current) {
+        if (payload.outcome === 'correct') {
+          playCorrectSound();
+        } else {
+          playWrongSound();
+        }
       }
       setPhase((prev) => (prev === 'intermission' || prev === 'ended' ? prev : 'submitted'));
     });
@@ -192,6 +233,9 @@ export function useGameSocket() {
 
     socket.on('puzzle_over', (payload) => {
       clearReplyTimer();
+      if (soundEnabledRef.current && payload.myResult?.status === 'timeout') {
+        playWrongSound();
+      }
       setPuzzleOutcome(payload);
       setMyScore(payload.myScore ?? 0);
       setOpponentScore(payload.opponentScore ?? 0);
@@ -349,6 +393,8 @@ export function useGameSocket() {
     puzzleHistory,
     roundResult,
     savedMatches,
+    soundEnabled,
+    toggleSound,
     // presence,
     waitSeconds,
     joinQueue,

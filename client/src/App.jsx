@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ChessBoardView } from './components/ChessBoardView.jsx';
 import { PlayerBar } from './components/PlayerBar.jsx';
+import { SettingsMenu } from './components/SettingsMenu.jsx';
 import { useGameSocket } from './hooks/useGameSocket.js';
-import {
-  BOARD_THEMES,
-  loadStoredBoardTheme,
-  saveStoredBoardTheme,
-} from './utils/boardThemes.js';
+import { loadStoredBoardTheme, saveStoredBoardTheme } from './utils/boardThemes.js';
 import { countryCodeToFlag } from './utils/country.js';
-// import { getCountryName } from './utils/country.js';
 import { formatRelativeTime } from './utils/historyStorage.js';
+import { unlockAudio } from './utils/sounds.js';
 
 const BOARD_SIZE_STORAGE_KEY = 'mate_duel_board_size_v2';
 const MIN_BOARD_SIZE = 340;
@@ -78,7 +75,7 @@ function loadInitialTheme() {
   }
 }
 
-function BrandMark({ size = 28 }) {
+function BrandMark({ size = 38 }) {
   return (
     <svg
       width={size}
@@ -93,22 +90,6 @@ function BrandMark({ size = 28 }) {
         d="M9.5 23.5h13v-2h-13v2zm1.3-3.5h10.4l1.1-7.2-3.4 2.3L16 9.2l-2.9 5.9-3.4-2.3 1.1 7.2z"
         fill="#ffffff"
       />
-    </svg>
-  );
-}
-
-function ThemeIcon({ theme }) {
-  if (theme === 'dark') {
-    return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
     </svg>
   );
 }
@@ -168,12 +149,24 @@ export default function App() {
     puzzleHistory,
     roundResult,
     savedMatches,
+    soundEnabled,
+    toggleSound,
     // presence,
     waitSeconds,
     joinQueue,
     leaveQueue,
     submitMove,
   } = useGameSocket();
+
+  const handleStartQueue = () => {
+    unlockAudio();
+    joinQueue();
+  };
+
+  const handleMoveSubmit = (movePayload) => {
+    unlockAudio();
+    submitMove(movePayload);
+  };
 
   const [reviewMatch, setReviewMatch] = useState(null);
   const [reviewIndex, setReviewIndex] = useState(null);
@@ -420,7 +413,6 @@ export default function App() {
   const effectiveBoardSize = boardSize
     ? Math.min(boardSize, maxBoardSize)
     : maxBoardSize;
-  const lastFiveMatches = savedMatches.slice(0, 5);
   const stats = computeStats(savedMatches);
 
   const progressBar = inMatch ? (
@@ -488,7 +480,7 @@ export default function App() {
         <button
           type="button"
           className="primary-btn"
-          onClick={joinQueue}
+          onClick={handleStartQueue}
           disabled={!connected}
         >
           Start Duel
@@ -621,7 +613,7 @@ export default function App() {
           <button
             type="button"
             className="primary-btn"
-            onClick={joinQueue}
+            onClick={handleStartQueue}
             disabled={!connected}
           >
             {reviewMatch ? 'Start Duel' : 'New Opponent'}
@@ -667,112 +659,27 @@ export default function App() {
     ) : null;
   */
 
-  const lastFiveCard = (
-    <div className="rail-card last-five-card">
-      <div className="rail-head-row">
-        <h2 className="rail-heading">Last 5 Games</h2>
-        {lastFiveMatches.length > 0 ? (
-          <span className="rail-sub tabular">{lastFiveMatches.length}/5</span>
-        ) : null}
-      </div>
-
-      {lastFiveMatches.length === 0 ? (
-        <p className="rail-empty">Finish a duel to track your puzzle streaks and opponents.</p>
-      ) : (
-        <div className="recent-list">
-          {lastFiveMatches.map((m) => {
-            const bits = Array.from({ length: 5 }).map((_, i) =>
-              m.history?.[i]?.myStatus === 'correct' ? 1 : 0,
-            );
-            const flag = countryCodeToFlag(m.opponentCountry);
-            const isActiveReview = reviewMatch?.id === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                className={`recent-card${isActiveReview ? ' active' : ''}`}
-                onClick={() => handleOpenSavedMatch(m)}
-                title="Click to review puzzles"
-              >
-                <div className="recent-top">
-                  <span className="recent-opp">
-                    <span className="recent-flag" aria-hidden="true">{flag || '♟'}</span>
-                    <span className={`recent-outcome ${m.result}`}>
-                      {m.result === 'win' ? 'Win' : m.result === 'draw' ? 'Draw' : 'Loss'}
-                    </span>
-                  </span>
-                  <span className="recent-score tabular">
-                    {m.myScore} - {m.opponentScore}
-                  </span>
-                </div>
-                <div className="recent-bottom">
-                  <div className="binary-row" aria-label={`Puzzle results: ${bits.join(' ')}`}>
-                    {bits.map((b, idx) => (
-                      <span key={idx} className={`bit ${b === 1 ? 'hit' : 'miss'} tabular`}>
-                        {b}
-                      </span>
-                    ))}
-                  </div>
-                  <span
-                    className={`recent-delta tabular ${
-                      m.delta > 0 ? 'positive' : m.delta < 0 ? 'negative' : 'neutral'
-                    }`}
-                  >
-                    {typeof m.delta === 'number'
-                      ? m.delta >= 0
-                        ? `+${m.delta}`
-                        : `${m.delta}`
-                      : ''}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-
-  const boardThemeSwatches = (
-    <div className="swatch-row" role="group" aria-label="Board theme">
-      {BOARD_THEMES.map((bt) => (
-        <button
-          key={bt.id}
-          type="button"
-          className={`board-swatch${boardTheme === bt.id ? ' active' : ''}`}
-          onClick={() => setBoardTheme(bt.id)}
-          title={bt.name}
-          aria-label={`${bt.name} board theme`}
-          aria-pressed={boardTheme === bt.id}
-        >
-          <span className="swatch-half" style={{ background: bt.light }} />
-          <span className="swatch-half" style={{ background: bt.dark }} />
-        </button>
-      ))}
-    </div>
-  );
-
   return (
     <main className="app-shell">
       <div className="desktop-layout">
-        {/* Left rail (desktop only): Brand + Overview + Board Theme + Rules */}
-        <aside className="side-rail left-rail" aria-label="Brand, stats, themes, and rules">
+        {/* Left rail (desktop only): Brand + 3-dot settings + Overview + Rules + Recent Games */}
+        <aside className="side-rail left-rail" aria-label="Brand, stats, and rules">
           <div className="rail-brand-row">
             <div className="brand">
-              <BrandMark size={34} />
+              <BrandMark size={40} />
               <span className="brand-title">
                 Mate <span className="brand-duel">Duel</span>
               </span>
             </div>
-            <button
-              type="button"
-              className="theme-toggle"
-              onClick={toggleTheme}
-              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              <ThemeIcon theme={theme} />
-            </button>
+            <SettingsMenu
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              boardTheme={boardTheme}
+              onSelectBoardTheme={setBoardTheme}
+              soundEnabled={soundEnabled}
+              onToggleSound={toggleSound}
+              align="left"
+            />
           </div>
 
           <div className="rail-card">
@@ -803,11 +710,6 @@ export default function App() {
           </div>
 
           <div className="rail-card">
-            <h2 className="rail-heading">Board Theme</h2>
-            {boardThemeSwatches}
-          </div>
-
-          <div className="rail-card">
             <h2 className="rail-heading">How to Play</h2>
             <ul className="rules-list">
               <li>5 checkmate puzzles per duel</li>
@@ -826,7 +728,7 @@ export default function App() {
               className={`history-rail-btn${showHistoryDrawer ? ' active' : ''}`}
               onClick={() => setShowHistoryDrawer((v) => !v)}
             >
-              All Recent Games ({savedMatches.length})
+              Recent Games ({savedMatches.length})
             </button>
           ) : null}
         </aside>
@@ -836,7 +738,7 @@ export default function App() {
           <div className="mobile-only mobile-header">
             <header className="header">
               <div className="brand">
-                <BrandMark size={26} />
+                <BrandMark size={32} />
                 <span className="brand-title">
                   Mate <span className="brand-duel">Duel</span>
                 </span>
@@ -851,15 +753,15 @@ export default function App() {
                     History ({savedMatches.length})
                   </button>
                 ) : null}
-                <button
-                  type="button"
-                  className="theme-toggle"
-                  onClick={toggleTheme}
-                  title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                  aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                >
-                  <ThemeIcon theme={theme} />
-                </button>
+                <SettingsMenu
+                  theme={theme}
+                  onToggleTheme={toggleTheme}
+                  boardTheme={boardTheme}
+                  onSelectBoardTheme={setBoardTheme}
+                  soundEnabled={soundEnabled}
+                  onToggleSound={toggleSound}
+                  align="right"
+                />
               </div>
             </header>
             {progressBar}
@@ -885,7 +787,7 @@ export default function App() {
               reviewPuzzle={selectedReviewPuzzle}
               boardTheme={boardTheme}
               waitSeconds={waitSeconds}
-              onSubmitMove={submitMove}
+              onSubmitMove={handleMoveSubmit}
               onResizeBoard={handleResizeBoard}
             >
               {showHistoryDrawer ? (
@@ -943,14 +845,11 @@ export default function App() {
           <div className="mobile-only mobile-footer">
             {youBarNode}
             {actionContent}
-            {phase === 'idle' ? (
-              <div className="mobile-swatches">{boardThemeSwatches}</div>
-            ) : null}
           </div>
         </div>
 
-        {/* Right rail (desktop only): Opponent top, Action + Last 5 middle, You bottom */}
-        <aside className="side-rail right-rail" aria-label="Match panel and last 5 games">
+        {/* Right rail (desktop only): Bold Opponent top, Action / Review middle, Bold You bottom */}
+        <aside className="side-rail right-rail" aria-label="Match panel">
           <div className="right-top-group">
             {opponentBarNode}
             {progressBar}
@@ -961,8 +860,6 @@ export default function App() {
           <div className="rail-spacer" />
 
           {/* {presenceCard} */}
-
-          {lastFiveCard}
 
           <div className="right-bottom-group">{youBarNode}</div>
         </aside>

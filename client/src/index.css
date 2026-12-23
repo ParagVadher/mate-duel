@@ -127,13 +127,20 @@ button:focus-visible {
     max(14px, env(safe-area-inset-left));
 }
 
+@media (min-width: 1080px) {
+  .app-shell {
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
 /* Tightly grouped, full-height 3-column desktop layout */
 .desktop-layout {
   display: grid;
   grid-template-columns: 280px auto 330px;
   align-items: stretch;
   justify-content: center;
-  gap: 16px;
+  gap: 18px;
 }
 
 .side-rail {
@@ -141,6 +148,11 @@ button:focus-visible {
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+  min-height: 0;
+}
+
+.right-rail {
+  overflow-y: auto;
 }
 
 .rail-spacer {
@@ -518,8 +530,8 @@ button:focus-visible {
 }
 
 .brand-title {
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 650;
   letter-spacing: -0.025em;
   line-height: 1;
   color: var(--text);
@@ -528,6 +540,114 @@ button:focus-visible {
 
 .brand-duel {
   color: var(--accent);
+}
+
+/* 3-dot settings dropdown menu */
+.settings-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.menu-trigger {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-card);
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.menu-trigger:hover,
+.menu-trigger.active {
+  color: var(--text);
+  background: var(--surface-elevated);
+  border-color: var(--border-strong);
+}
+
+.settings-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  width: 244px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-popover);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-popover.align-left {
+  left: 0;
+}
+
+.settings-popover.align-right {
+  right: 0;
+}
+
+.menu-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: background 120ms ease;
+}
+
+.menu-row:hover {
+  background: var(--surface-elevated);
+}
+
+.menu-row-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+}
+
+.menu-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.menu-pill.on {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+.menu-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 2px;
+}
+
+.menu-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 2px 6px 4px;
 }
 
 .header {
@@ -623,12 +743,12 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 13px 16px;
+  padding: 14px 15px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
-  min-height: 60px;
+  min-height: 70px;
 }
 
 .player-bar.active-turn {
@@ -638,19 +758,19 @@ button:focus-visible {
 .player-meta {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   min-width: 0;
 }
 
 .avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
   background: var(--surface-elevated);
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
-  font-size: 18px;
+  font-size: 20px;
   color: var(--text-muted);
   flex-shrink: 0;
 }
@@ -660,21 +780,27 @@ button:focus-visible {
 }
 
 .flag-glyph {
-  font-size: 20px;
+  font-size: 24px;
   line-height: 1;
 }
 
 .player-identity {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   min-width: 0;
-  flex-wrap: wrap;
+}
+
+.player-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .player-name {
-  font-size: 15.5px;
-  font-weight: 600;
+  font-size: 16.5px;
+  font-weight: 650;
   color: var(--text);
   letter-spacing: -0.015em;
   white-space: nowrap;
@@ -682,7 +808,7 @@ button:focus-visible {
 
 .player-name.muted {
   color: var(--text-muted);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .rating-badge {
@@ -691,26 +817,28 @@ button:focus-visible {
   color: var(--text-muted);
   background: var(--surface-elevated);
   border: 1px solid var(--border);
-  padding: 2px 8px;
-  border-radius: 6px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  white-space: nowrap;
 }
 
 .score-pill {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--text);
   background: var(--surface-inset);
   border: 1px solid var(--border-strong);
-  padding: 2px 8px;
-  border-radius: 6px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  white-space: nowrap;
 }
 
 .player-status {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
   color: var(--text-muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -1400,21 +1528,40 @@ button:focus-visible {
   }
 
   .brand-title {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .player-bar {
-    padding: 8px 12px;
-    min-height: 48px;
+    padding: 10px 13px;
+    min-height: 54px;
   }
 
   .avatar {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .flag-glyph {
+    font-size: 19px;
   }
 
   .player-name {
-    font-size: 14px;
+    font-size: 15px;
+  }
+
+  .rating-badge,
+  .score-pill {
+    font-size: 12.5px;
+    padding: 2px 7px;
+  }
+
+  .player-status {
+    font-size: 13.5px;
+  }
+
+  .menu-trigger {
+    width: 32px;
+    height: 32px;
   }
 
   .primary-btn {

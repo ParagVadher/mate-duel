@@ -32,12 +32,14 @@ export function PlayerBar({
 
         <div className="player-identity">
           <span className={`player-name${muted ? ' muted' : ''}`}>{label}</span>
-          {rating !== null && rating !== undefined ? (
-            <span className="rating-badge tabular">{rating}</span>
-          ) : null}
-          {score !== null && score !== undefined ? (
-            <span className="score-pill tabular">{score.toLocaleString()} pts</span>
-          ) : null}
+          <div className="player-badges">
+            {rating !== null && rating !== undefined ? (
+              <span className="rating-badge tabular">{rating}</span>
+            ) : null}
+            {score !== null && score !== undefined ? (
+              <span className="score-pill tabular">{score.toLocaleString()} pts</span>
+            ) : null}
+          </div>
         </div>
       </div>
 
