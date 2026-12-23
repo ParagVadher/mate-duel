@@ -33,6 +33,22 @@ function pickInitialReviewIndex(history) {
   return firstMissed !== -1 ? firstMissed : 0;
 }
 
+const BOARD_SIZE_STORAGE_KEY = 'mate_duel_board_size';
+const MIN_BOARD_SIZE = 320;
+const MAX_BOARD_SIZE = 760;
+
+function loadSavedBoardSize() {
+  try {
+    const raw = Number(window.localStorage.getItem(BOARD_SIZE_STORAGE_KEY));
+    if (Number.isFinite(raw) && raw >= MIN_BOARD_SIZE && raw <= MAX_BOARD_SIZE) {
+      return Math.round(raw);
+    }
+  } catch {
+    // Ignore storage errors.
+  }
+  return null;
+}
+
 function loadInitialTheme() {
   try {
     const saved = window.localStorage.getItem('mate_duel_theme');
@@ -96,6 +112,17 @@ export default function App() {
   const [reviewIndex, setReviewIndex] = useState(null);
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
   const [theme, setTheme] = useState(loadInitialTheme);
+  const [boardSize, setBoardSize] = useState(loadSavedBoardSize);
+
+  const handleResizeBoard = (nextSize) => {
+    const clamped = Math.max(MIN_BOARD_SIZE, Math.min(MAX_BOARD_SIZE, Math.round(nextSize)));
+    setBoardSize(clamped);
+    try {
+      window.localStorage.setItem(BOARD_SIZE_STORAGE_KEY, String(clamped));
+    } catch {
+      // Ignore storage errors.
+    }
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -176,7 +203,10 @@ export default function App() {
   const timerPct = timerActive
     ? Math.max(0, Math.min(100, (remainingMs / durationMs) * 100))
     : 0;
-  const timerTone = remainingMs <= 4000 ? 'urgent' : remainingMs <= 8000 ? 'warn' : 'ok';
+  const elapsedMs = Math.max(0, durationMs - remainingMs);
+  const hintRevealed = elapsedMs >= 10000;
+  const isLastTenSeconds = remainingMs <= 10000;
+  const timerTone = isLastTenSeconds ? 'urgent' : 'ok';
   const remainingSeconds = Math.ceil(Math.max(0, remainingMs) / 1000);
 
   let opponentLabel = 'Opponent';
@@ -244,7 +274,7 @@ export default function App() {
       reviewMatch.result === 'win' ? 'win' : reviewMatch.result === 'draw' ? 'default' : 'loss';
   } else if (phase === 'playing' || phase === 'checking') {
     playerStatus = `${remainingSeconds}s`;
-    playerTone = remainingMs <= 4000 ? 'loss' : 'turn';
+    playerTone = isLastTenSeconds ? 'loss' : 'turn';
   } else if (phase === 'submitted') {
     if (moveAck?.outcome === 'correct') {
       playerStatus = `+${moveAck.points}`;
@@ -289,10 +319,14 @@ export default function App() {
 
   const promptText =
     movesLeft < mateIn
-      ? movesLeft === 1
-        ? 'Good! Finish the mate'
-        : `Good! ${movesLeft} moves left`
-      : `${sideLabel} to move · Mate in ${mateIn}`;
+      ? hintRevealed
+        ? movesLeft === 1
+          ? 'Good! Finish the mate'
+          : `Good! ${movesLeft} moves left`
+        : 'Good! Keep going'
+      : hintRevealed
+        ? `${sideLabel} to move · Mate in ${mateIn}`
+        : `${sideLabel} to move · Find checkmate`;
 
   const canOpenHistory =
     savedMatches.length > 0 && (phase === 'idle' || phase === 'ended');
@@ -303,9 +337,11 @@ export default function App() {
     setShowHistoryDrawer(false);
   };
 
+  const columnStyle = boardSize ? { maxWidth: `${boardSize}px` } : undefined;
+
   return (
     <main className="app-shell">
-      <div className="game-column">
+      <div className="game-column" style={columnStyle}>
         <header className="header">
           <div className="brand">
             <span className="brand-emblem" aria-hidden="true">♞</span>
@@ -391,6 +427,7 @@ export default function App() {
           theme={theme}
           waitSeconds={waitSeconds}
           onSubmitMove={submitMove}
+          onResizeBoard={handleResizeBoard}
         >
           {showHistoryDrawer ? (
             <div
@@ -482,8 +519,8 @@ export default function App() {
 
           {!reviewMatch && phase === 'checking' ? (
             <div className="prompt-strip">
-              <span className="prompt-main">Checking move…</span>
-              <span>Mate in {mateIn}</span>
+              <span className="prompt-main">Checking move...</span>
+              <span>{hintRevealed ? `Mate in ${mateIn}` : 'Find checkmate'}</span>
             </div>
           ) : null}
 

@@ -134,7 +134,7 @@ button:focus-visible {
 
 .game-column {
   width: 100%;
-  max-width: clamp(290px, calc(100dvh - 355px), 476px);
+  max-width: clamp(320px, calc(100dvh - 325px), 660px);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1015,7 +1015,35 @@ button:focus-visible {
   text-align: center;
 }
 
+.board-resize-handle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  z-index: 15;
+  border-radius: 0 0 8px 0;
+  opacity: 0.38;
+  transition: opacity 140ms ease;
+  background-image:
+    linear-gradient(135deg, transparent 42%, var(--text) 42%, var(--text) 50%, transparent 50%),
+    linear-gradient(135deg, transparent 66%, var(--text) 66%, var(--text) 74%, transparent 74%);
+  background-size: 14px 14px;
+  background-position: right 2px bottom 2px;
+  background-repeat: no-repeat;
+}
+
+.board-resize-handle:hover,
+.board-frame:hover .board-resize-handle {
+  opacity: 0.8;
+}
+
 @media (max-width: 540px) {
+  .board-resize-handle {
+    display: none;
+  }
+
   .app-shell {
     justify-content: flex-start;
     padding:

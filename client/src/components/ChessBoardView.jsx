@@ -26,12 +26,41 @@ export function ChessBoardView({
   theme = 'dark',
   waitSeconds,
   onSubmitMove,
+  onResizeBoard = null,
   children,
 }) {
   const frameRef = useRef(null);
-  const [boardWidth, setBoardWidth] = useState(460);
+  const [boardWidth, setBoardWidth] = useState(540);
   const [selectedSquare, setSelectedSquare] = useState(null);
   const [pendingPromotion, setPendingPromotion] = useState(null);
+
+  const handleResizePointerDown = (e) => {
+    if (!onResizeBoard || !frameRef.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startWidth = frameRef.current.getBoundingClientRect().width;
+
+    const handleMove = (moveEvent) => {
+      // Diagonal drag resizes smoothly; keep inside viewport width.
+      const deltaX = moveEvent.clientX - startX;
+      const deltaY = moveEvent.clientY - startY;
+      const delta = Math.abs(deltaY) > Math.abs(deltaX) ? deltaY : deltaX;
+      const maxAllowed = Math.min(760, window.innerWidth - 24);
+      const next = Math.max(320, Math.min(maxAllowed, startWidth + delta));
+      onResizeBoard(next);
+    };
+
+    const handleUp = () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+  };
 
   useEffect(() => {
     const el = frameRef.current;
@@ -322,6 +351,16 @@ export function ChessBoardView({
       ) : null}
 
       {children}
+
+      {onResizeBoard ? (
+        <div
+          className="board-resize-handle"
+          onPointerDown={handleResizePointerDown}
+          title="Drag to resize board"
+          aria-label="Drag to resize board"
+          role="separator"
+        />
+      ) : null}
     </div>
   );
 }
