@@ -12,6 +12,13 @@ import { getPuzzleBreakdown, getPuzzleCount, getRandomPuzzle } from './puzzles.j
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const distDir = path.resolve(__dirname, '..', 'dist');
+const portfolioDir = path.resolve(__dirname, '..', 'portfolio');
+const PORTFOLIO_HOSTS = new Set(
+  (process.env.PORTFOLIO_HOSTS || 'portfolio.parag.uk,www.portfolio.parag.uk')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean),
+);
 
 const PORT = Number(process.env.PORT) || 3001;
 const MAX_CONNECTIONS_PER_IP = Number(process.env.MAX_CONNECTIONS_PER_IP) || 25;
@@ -153,6 +160,22 @@ app.get('/api/puzzle', (req, res) => {
     durationMs: DURATION_BY_MATE_IN[mateIn] || 15000,
   });
 });
+
+if (fs.existsSync(portfolioDir)) {
+  const servePortfolio = express.static(portfolioDir, { index: 'index.html' });
+  app.use((req, res, next) => {
+    const reqHost = String(req.headers.host || '').split(':')[0].trim().toLowerCase();
+    if (!PORTFOLIO_HOSTS.has(reqHost)) return next();
+    if (req.path.startsWith('/api/')) return next();
+    return servePortfolio(req, res, () => {
+      if (req.method === 'GET' || req.method === 'HEAD') {
+        res.sendFile(path.join(portfolioDir, 'index.html'));
+      } else {
+        next();
+      }
+    });
+  });
+}
 
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));

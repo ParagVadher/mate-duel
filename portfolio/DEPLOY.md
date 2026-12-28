@@ -1,34 +1,22 @@
 # Hosting Parag Vadher's Portfolio on the Same EC2 Instance
 
-This portfolio is **zero-build static HTML/CSS/JS** — it uses **zero extra Node.js RAM** on the `t3.micro` instance and is served straight by **Caddy** at **https://portfolio.parag.uk** alongside **Mate Duel** (**https://chess.parag.uk**).
+This portfolio is **zero-build static HTML/CSS/JS** served at **https://portfolio.parag.uk** on the same AWS EC2 instance (`34.227.48.39`, `i-0fabbed5d081363d0`) as **Mate Duel** (**https://chess.parag.uk**).
 
-## Why this fits cleanly
-- The existing `mate-duel-deploy.timer` automatically pulls `origin/main` every 60 seconds, so updates inside `portfolio/` go live automatically without restarting Node.js or rebuilding `dist/`.
-- Zero new processes, zero new dependencies, zero extra security group ports.
+## How Zero-SSH Auto-Deploy Works
+Your EC2 instance has no SSH key pair attached (only ports `80` and `443` open), and Caddy forwards all HTTP traffic on `:80` to `127.0.0.1:3001`.
 
-## 1. Add DNS Record in Cloudflare
-Add a proxied DNS record pointing to the same EC2 instance as `chess.parag.uk`:
-- **Type:** `CNAME`
-- **Name:** `portfolio`
-- **Target:** `chess.parag.uk`
-- **Proxy status:** Proxied (orange cloud)
+`server/index.js` routes incoming requests by `Host` header:
+- `portfolio.parag.uk` → serves static files from `portfolio/`
+- `chess.parag.uk` (and any other host) → serves Mate Duel (`dist/` + Socket.io)
 
-## 2. Update Caddy on the EC2 Instance
-`auto-deploy.sh` does not reload Caddy automatically, so run this once on the instance:
+Any push to `main` touching `portfolio/` or `server/` is automatically pulled (and Node restarted when `server/` changes) by `mate-duel-deploy.timer` within ~60 seconds — **zero SSH and zero Caddy reload required**.
 
-```bash
-sudo cp /opt/mate-duel/deploy/Caddyfile /etc/caddy/Caddyfile
-sudo caddy validate --config /etc/caddy/Caddyfile
-sudo systemctl reload caddy
-```
+*(If you later enable SSH/SSM and want Caddy to serve `portfolio/` directly without passing through Node.js, [deploy/Caddyfile](../deploy/Caddyfile) is already configured for both domains.)*
 
-> **Tip:** [deploy/Caddyfile](../deploy/Caddyfile) uses `http://` prefixes to match the existing `:80` origin setup (Cloudflare **Flexible** SSL). If your Cloudflare SSL/TLS mode is **Full** or **Full (strict)**, remove the `http://` prefixes so Caddy serves HTTPS on port 443.
-
-## 3. Verify Both Sites
-```bash
-curl -I https://portfolio.parag.uk
-curl -I https://chess.parag.uk/api/health
-```
+## Cloudflare DNS Record
+Add **either** record below in Cloudflare DNS (with **Proxy status: Proxied / orange cloud**):
+- **Option A (Recommended):** `CNAME` · Name: `portfolio` · Target: `chess.parag.uk`
+- **Option B (Direct IP):** `A` · Name: `portfolio` · IPv4 address: `34.227.48.39`
 
 ## Local Preview
 From the repo root:
