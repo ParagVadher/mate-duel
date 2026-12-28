@@ -1,5 +1,26 @@
-# Replace :80 with your real domain (e.g. mateduel.example.com) for automatic HTTPS via Let's Encrypt.
-:80 {
-	encode gzip
+# Multi-site Caddyfile for hosting BOTH on the same EC2 instance:
+#   - https://chess.parag.uk      -> Mate Duel (Node.js + Socket.io on 127.0.0.1:3001)
+#   - https://portfolio.parag.uk  -> Static Portfolio (/opt/mate-duel/portfolio)
+#
+# Uses http:// prefixes to match Cloudflare Flexible SSL (port 80 origin).
+# If your Cloudflare SSL/TLS mode is Full or Full (strict), remove the `http://` prefixes
+# so Caddy serves HTTPS on port 443 with automatic certificates.
+
+http://chess.parag.uk {
+	encode zstd gzip
 	reverse_proxy 127.0.0.1:3001
+}
+
+http://portfolio.parag.uk {
+	root * /opt/mate-duel/portfolio
+	encode zstd gzip
+	file_server
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	try_files {path} /index.html
 }

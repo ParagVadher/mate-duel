@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parag Vadher — Cloud Engineer · SRE · DevOps · Cloud Security</title>
+  <meta name="description" content="Portfolio of Parag Vadher — Dublin-based Cloud &amp; Site Reliability Engineer, MSc Cloud Computing (1:1), AWS SAA-C03 &amp; Azure AZ-900 certified, specializing in multi-region AWS, FinOps, security, and zero-knowledge cloud auditing." />
+  <meta name="theme-color" content="#060a12" />
+  <meta property="og:title" content="Parag Vadher — Cloud &amp; SRE Portfolio" />
+  <meta property="og:description" content="Cloud Engineer, SRE &amp; DevOps Specialist based in Dublin, Ireland. 4+ years enterprise cloud ops, zero-downtime migrations, and ZK-proof auditing." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Ambient Grid & Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="grid-overlay"></div>
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-emerald"></div>
+    <div class="orb orb-indigo"></div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Parag Vadher home">
+        <span class="brand-mark" aria-hidden="true">PV</span>
+        <span class="brand-text">portfolio<span class="accent-dot">.</span>parag.uk</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="#highlights">Highlights</a>
+        <a href="#projects">Architecture</a>
+        <a href="#experience">Experience</a>
+        <a href="#skills">Skills</a>
+        <a href="#credentials">Credentials</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://chess.parag.uk" target="_blank" rel="noopener noreferrer" class="chess-pill" title="Play Mate Duel — Live on the same EC2 instance">
+          <span class="chess-icon" aria-hidden="true">♞</span>
+          <span class="chess-label">Mate Duel</span>
+          <span class="live-dot" aria-hidden="true"></span>
+        </a>
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <canvas id="topologyCanvas" class="topology-canvas" aria-hidden="true"></canvas>
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="status-pill">
+            <span class="pulse-ring" aria-hidden="true"></span>
+            <span>Dublin, Ireland</span>
+            <span class="sep">·</span>
+            <span>Stamp 1G Work Permission</span>
+          </div>
+
+          <h1 class="hero-title">
+            Parag <span class="gradient-text">Vadher</span>
+          </h1>
+
+          <div class="hero-roles" aria-label="Specializations">
+            <span class="role-prefix font-mono">$ role --active</span>
+            <span class="role-cycle" id="roleCycle">Cloud Engineer</span><span class="cursor" aria-hidden="true">_</span>
+          </div>
+
+          <p class="hero-summary">
+            Dublin-based Cloud &amp; Site Reliability Engineer with <strong>4+ years</strong> of enterprise experience across multi-region AWS operations, Linux hardening, IAM governance, FinOps automation, and high-availability infrastructure. MSc Cloud Computing graduate with <strong>First Class Honours (1:1)</strong> and author of <em>PrivateStamping</em>—a ZK-proof cloud log auditing system achieving deterministic <strong>O(1)</strong> on-chain verification.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#projects" class="btn btn-primary">
+              <span>Explore Architecture</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#contact" class="btn btn-secondary">
+              <span>Get in Touch</span>
+            </a>
+            <button type="button" class="btn btn-ghost copy-trigger" data-copy="vadherparag@gmail.com" data-label="Email copied!">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span class="font-mono">vadherparag@gmail.com</span>
+            </button>
+          </div>
+
+          <div class="hero-socials">
+            <a href="https://linkedin.com/in/parag-vadher" target="_blank" rel="noopener noreferrer" class="social-chip">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/></svg>
+              LinkedIn
+            </a>
+            <a href="https://github.com/ParagVadher" target="_blank" rel="noopener noreferrer" class="social-chip">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
+              github.com/ParagVadher
+            </a>
+            <a href="https://github.com/paragv0" target="_blank" rel="noopener noreferrer" class="social-chip">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
+              github.com/paragv0
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Right: Live-Style Telemetry Card -->
+        <aside class="hero-visual reveal" aria-label="Engineering Snapshot">
+          <div class="telemetry-card">
+            <div class="telemetry-head">
+              <div class="window-dots" aria-hidden="true">
+                <span class="dot red"></span>
+                <span class="dot amber"></span>
+                <span class="dot green"></span>
+              </div>
+              <span class="font-mono telemetry-title">control-plane://parag-vadher</span>
+              <span class="status-badge-ok font-mono">HEALTHY</span>
+            </div>
+
+            <!-- Graphical Multi-Region Cluster Mini-SVG -->
+            <div class="cluster-map" aria-label="Multi-region cloud topology illustration">
+              <svg viewBox="0 0 380 185" class="cluster-svg" role="img" aria-label="Diagram connecting AWS Regions, ZK Verifier, and Live Apps">
+                <defs>
+                  <linearGradient id="linkGradA" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#10b981" stop-opacity="0.9"/>
+                  </linearGradient>
+                  <linearGradient id="linkGradB" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#818cf8" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.9"/>
+                  </linearGradient>
+                  <filter id="glowSoft" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Region Boxes -->
+                <rect x="10" y="16" width="134" height="84" rx="12" class="svg-zone" />
+                <text x="20" y="34" class="svg-zone-label">AWS REGION A · MULTI-AZ</text>
+                <rect x="236" y="16" width="134" height="84" rx="12" class="svg-zone" />
+                <text x="246" y="34" class="svg-zone-label">AWS REGION B · MULTI-AZ</text>
+
+                <!-- Connecting Lines -->
+                <path d="M 118 66 C 165 40, 215 40, 262 66" class="svg-path-dashed" stroke="url(#linkGradA)" />
+                <path d="M 78 88 C 78 132, 130 144, 152 144" class="svg-path-solid" stroke="url(#linkGradB)" />
+                <path d="M 302 88 C 302 132, 250 144, 228 144" class="svg-path-solid" stroke="url(#linkGradA)" />
+
+                <!-- Animated Packets -->
+                <circle r="3.5" fill="#22d3ee" filter="url(#glowSoft)">
+                  <animateMotion dur="3.4s" repeatCount="indefinite" path="M 118 66 C 165 40, 215 40, 262 66" />
+                </circle>
+                <circle r="3" fill="#10b981" filter="url(#glowSoft)">
+                  <animateMotion dur="2.8s" begin="0.8s" repeatCount="indefinite" path="M 262 66 C 215 40, 165 40, 118 66" />
+                </circle>
+                <circle r="3" fill="#818cf8" filter="url(#glowSoft)">
+                  <animateMotion dur="3s" repeatCount="indefinite" path="M 78 88 C 78 132, 130 144, 152 144" />
+                </circle>
+                <circle r="3" fill="#10b981" filter="url(#glowSoft)">
+                  <animateMotion dur="3.2s" begin="0.5s" repeatCount="indefinite" path="M 302 88 C 302 132, 250 144, 228 144" />
+                </circle>
+
+                <!-- Nodes in Region A -->
+                <rect x="28" y="48" width="90" height="38" rx="8" class="svg-node" />
+                <circle cx="42" cy="67" r="4.5" fill="#10b981"/>
+                <text x="53" y="64" class="svg-node-title">EC2 / HA</text>
+                <text x="53" y="77" class="svg-node-sub">Zero Downtime</text>
+
+                <!-- Nodes in Region B -->
+                <rect x="262" y="48" width="90" height="38" rx="8" class="svg-node" />
+                <circle cx="276" cy="67" r="4.5" fill="#22d3ee"/>
+                <text x="287" y="64" class="svg-node-title">DR &amp; Failover</text>
+                <text x="287" y="77" class="svg-node-sub">20+ Servers</text>
+
+                <!-- Bottom Hub: ZK + Observability -->
+                <rect x="130" y="122" width="120" height="46" rx="10" class="svg-node svg-node-hub" />
+                <circle cx="146" cy="145" r="5" fill="#818cf8"/>
+                <text x="158" y="142" class="svg-node-title">ZK Audit · O(1)</text>
+                <text x="158" y="156" class="svg-node-sub">49,893 gas · Groth16</text>
+
+                <!-- Tiny badge floating -->
+                <rect x="148" y="20" width="84" height="18" rx="9" class="svg-pill"/>
+                <text x="190" y="32" text-anchor="middle" class="svg-pill-text">99.9% SLA</text>
+              </svg>
+            </div>
+
+            <!-- Live-feeling Terminal Log Lines -->
+            <div class="telemetry-console font-mono">
+              <div class="log-line"><span class="log-key">certs</span><span class="log-val ok">AWS SAA-C03 · Azure AZ-900</span></div>
+              <div class="log-line"><span class="log-key">degree</span><span class="log-val">MSc Cloud Computing (1:1 Hons)</span></div>
+              <div class="log-line"><span class="log-key">award</span><span class="log-val warn">All Star 2024 · eClinicalWorks</span></div>
+              <div class="log-line"><span class="log-key">stack</span><span class="log-val">AWS · Terraform · Linux · Circom</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- KPI / Telemetry Strip -->
+      <div class="container">
+        <div class="metrics-strip reveal">
+          <div class="metric-card">
+            <div class="metric-ring" data-progress="88">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="19" class="ring-track"></circle>
+                <circle cx="24" cy="24" r="19" class="ring-fill cyan" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
+              </svg>
+              <span class="metric-icon">⏱</span>
+            </div>
+            <div>
+              <div class="metric-value"><span class="counter" data-target="4" data-suffix="+ yrs">4+ yrs</span></div>
+              <div class="metric-label">Enterprise Cloud &amp; SRE</div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-ring" data-progress="100">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="19" class="ring-track"></circle>
+                <circle cx="24" cy="24" r="19" class="ring-fill emerald" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
+              </svg>
+              <span class="metric-icon">⇄</span>
+            </div>
+            <div>
+              <div class="metric-value"><span class="counter" data-target="20" data-suffix="+">20+</span></div>
+              <div class="metric-label">Zero-Downtime Servers (2 Regions)</div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-ring" data-progress="99.9">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="19" class="ring-track"></circle>
+                <circle cx="24" cy="24" r="19" class="ring-fill emerald" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
+              </svg>
+              <span class="metric-icon">✓</span>
+            </div>
+            <div>
+              <div class="metric-value"><span class="counter" data-target="99.9" data-decimals="1" data-suffix="%">99.9%</span></div>
+              <div class="metric-label">Production SLA Maintained</div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-ring" data-progress="94">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="19" class="ring-track"></circle>
+                <circle cx="24" cy="24" r="19" class="ring-fill indigo" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
+              </svg>
+              <span class="metric-icon">Σ</span>
+            </div>
+            <div>
+              <div class="metric-value"><span class="counter" data-target="49893" data-format="comma">49,893</span></div>
+              <div class="metric-label">Constant Gas Cost · O(1)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HIGHLIGHTS BENTO GRID -->
+    <section class="section" id="highlights">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow font-mono">01 / CAREER HIGHLIGHTS</span>
+          <h2>Impact built for <span class="gradient-text">reliability &amp; scale</span></h2>
+          <p class="section-sub">Key achievements spanning enterprise multi-region cloud migrations, recognized service excellence, cloud certifications, and postgraduate cryptography research.</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Award Spotlight -->
+          <article class="bento-card bento-span-2 award-card reveal">
+            <div class="bento-visual">
+              <svg viewBox="0 0 110 110" class="badge-svg" role="img" aria-label="All Star 2024 Award trophy badge">
+                <defs>
+                  <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fde68a"/>
+                    <stop offset="50%" stop-color="#f59e0b"/>
+                    <stop offset="100%" stop-color="#d97706"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="55" cy="55" r="46" fill="rgba(245,158,11,0.10)" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="6 4"/>
+                <circle cx="55" cy="55" r="36" fill="rgba(245,158,11,0.12)" stroke="url(#goldGrad)" stroke-width="1.5"/>
+                <polygon points="55,28 61.5,43 78,44.5 65.5,55.5 69.2,72 55,63.2 40.8,72 44.5,55.5 32,44.5 48.5,43" fill="url(#goldGrad)"/>
+                <text x="55" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#fbbf24">2024</text>
+              </svg>
+            </div>
+            <div class="bento-body">
+              <span class="pill pill-amber font-mono">RECOGNITION</span>
+              <h3>All Star 2024 Award</h3>
+              <p>Awarded for <strong>Excellence in Service and Outstanding Performance</strong> at eClinicalWorks India Private Limited—recognizing ownership of priority AWS SLAs, cross-team collaboration, and production stability.</p>
+            </div>
+          </article>
+
+          <!-- Zero-Downtime Migration -->
+          <article class="bento-card bento-span-2 migration-card reveal">
+            <div class="bento-body">
+              <span class="pill pill-emerald font-mono">SEPT 2023 · AWS</span>
+              <h3>Zero-Downtime Multi-Region Migration</h3>
+              <p>Spearheaded an enterprise Windows Server upgrade and migration of <strong>20+ servers across 2 AWS regions</strong> (multi-region, multi-AZ), preserving continuous HA and fault tolerance.</p>
+              <div class="mini-flow" aria-hidden="true">
+                <div class="mini-node"><span>Region 1</span><small>Multi-AZ</small></div>
+                <div class="mini-arrow"><span></span><em>0s downtime</em></div>
+                <div class="mini-node active"><span>Region 2</span><small>Upgraded 20+</small></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- MSc First Class Honours -->
+          <article class="bento-card reveal">
+            <span class="pill pill-indigo font-mono">OCT 2026 · NCI DUBLIN</span>
+            <h3>First Class Honours (1:1)</h3>
+            <p>MSc in Cloud Computing, National College of Ireland. Authored the <strong>PrivateStamping</strong> research project achieving deterministic <code>O(1)</code> on-chain gas (49,893 gas) on Ethereum Sepolia.</p>
+            <div class="grade-meter" aria-hidden="true">
+              <div class="grade-bar"><span style="width: 96%"></span></div>
+              <span class="font-mono grade-label">1:1 Honours</span>
+            </div>
+          </article>
+
+          <!-- Multi-Cloud Certifications -->
+          <article class="bento-card reveal">
+            <span class="pill pill-cyan font-mono">DUAL CLOUD CERTIFIED</span>
+            <h3>AWS &amp; Azure Credentials</h3>
+            <p>Validated cloud architecture expertise across both leading enterprise cloud platforms.</p>
+            <div class="mini-certs">
+              <span class="mini-cert aws"><strong>AWS</strong> SAA-C03 · Oct 2024</span>
+              <span class="mini-cert azure"><strong>Azure</strong> AZ-900 · Nov 2026</span>
+            </div>
+          </article>
+
+          <!-- Security & FinOps -->
+          <article class="bento-card reveal">
+            <span class="pill pill-emerald font-mono">FINOPS &amp; IAM</span>
+            <h3>Automated Cost &amp; Access Governance</h3>
+            <p>Built Python (<code>boto3</code>)/Bash AWS Lambda automation for EC2 FinOps optimization while enforcing least-privilege RBAC, IAM Identity Center (SSO), DR backups, and SSL/TLS lifecycle hygiene.</p>
+          </article>
+
+          <!-- Observability Stack -->
+          <article class="bento-card reveal">
+            <span class="pill pill-cyan font-mono">OBSERVABILITY</span>
+            <h3>Full-Stack Monitoring &amp; RCA</h3>
+            <p>Maintained alerting, incident response, and root cause analysis workflows using <strong>CloudWatch</strong>, <strong>Datadog</strong>, <strong>New Relic</strong>, <strong>ServiceNow</strong>, and <strong>JIRA</strong> across AWS and Azure.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED ARCHITECTURE PROJECTS -->
+    <section class="section section-alt" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow font-mono">02 / INTERACTIVE ARCHITECTURE</span>
+          <h2>Systems engineered from <span class="gradient-text">circuit to cloud</span></h2>
+          <p class="section-sub">Explore interactive architecture diagrams, benchmark charts, and production infrastructure designs across ZK cryptography, distributed real-time messaging, and live cloud deployment.</p>
+        </div>
+
+        <!-- PROJECT 1: PrivateStamping (Interactive Showcase) -->
+        <article class="project-showcase reveal" id="privatestamping">
+          <div class="project-header">
+            <div>
+              <div class="project-meta font-mono">
+                <span class="pill pill-indigo">MSc Research Project · NCI</span>
+                <span>Sep 2025 – Sep 2026</span>
+              </div>
+              <h3>PrivateStamping — ZK Cloud Log Auditing</h3>
+              <p class="project-tagline">A privacy-preserving cloud log auditing system using Zero-Knowledge Proofs (Circom/snarkjs, Groth16), Poseidon-hashed Merkle Accumulators, and Ethereum Sepolia.</p>
+            </div>
+            <div class="project-kpi-group">
+              <div class="pkpi">
+                <span class="pkpi-num font-mono">49,893</span>
+                <span class="pkpi-lbl">Gas · O(1)</span>
+              </div>
+              <div class="pkpi">
+                <span class="pkpi-num font-mono">220 ms</span>
+                <span class="pkpi-lbl">Depth-11 Build</span>
+              </div>
+              <div class="pkpi">
+                <span class="pkpi-num font-mono">1,125</span>
+                <span class="pkpi-lbl">Valid Logs Tested</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Pipeline Diagram -->
+          <div class="pipeline-box">
+            <div class="pipeline-label font-mono">
+              <span>INTERACTIVE PIPELINE</span>
+              <span class="hint">Click any stage to inspect implementation details</span>
+            </div>
+
+            <div class="pipeline-track" role="tablist" aria-label="PrivateStamping pipeline stages">
+              <button type="button" class="stage-btn active" data-stage="ingest" role="tab" aria-selected="true">
+                <span class="stage-num font-mono">01</span>
+                <strong>CloudTrail / Event Hubs</strong>
+                <small>Raw cloud logs</small>
+              </button>
+              <span class="stage-connector" aria-hidden="true">→</span>
+              <button type="button" class="stage-btn" data-stage="normalize" role="tab" aria-selected="false">
+                <span class="stage-num font-mono">02</span>
+                <strong>EventBridge &amp; Lambda</strong>
+                <small>6-field schema + DLQ</small>
+              </button>
+              <span class="stage-connector" aria-hidden="true">→</span>
+              <button type="button" class="stage-btn" data-stage="merkle" role="tab" aria-selected="false">
+                <span class="stage-num font-mono">03</span>
+                <strong>Poseidon Merkle Tree</strong>
+                <small>Depth-11 · Root chain</small>
+              </button>
+              <span class="stage-connector" aria-hidden="true">→</span>
+              <button type="button" class="stage-btn" data-stage="zk" role="tab" aria-selected="false">
+                <span class="stage-num font-mono">04</span>
+                <strong>Circom / Groth16</strong>
+                <small>ZK proof + P2P relay</small>
+              </button>
+              <span class="stage-connector" aria-hidden="true">→</span>
+              <button type="button" class="stage-btn" data-stage="chain" role="tab" aria-selected="false">
+                <span class="stage-num font-mono">05</span>
+                <strong>Ethereum Sepolia</strong>
+                <small>Solidity verifier · O(1)</small>
+              </button>
+            </div>
+
+            <div class="stage-detail" id="stageDetail" role="tabpanel">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+
+          <!-- Dual Data Visualization: Constant Gas Simulator + SLA Chart -->
+          <div class="viz-grid">
+            <!-- Constant O(1) Gas Chart -->
+            <div class="viz-card">
+              <div class="viz-head">
+                <div>
+                  <h4>On-Chain Verification Gas: O(1) vs. Naive O(n)</h4>
+                  <p class="viz-sub">Drag payload size across the evaluated range (76.0 KB to 195.9 KB)</p>
+                </div>
+                <span class="font-mono badge-constant">O(1) LOCKED</span>
+              </div>
+
+              <svg id="gasChart" viewBox="0 0 460 210" class="chart-svg" role="img" aria-label="Chart comparing constant 49,893 gas for PrivateStamping against linear scaling naive storage">
+                <!-- Gridlines -->
+                <g class="chart-grid">
+                  <line x1="56" y1="24" x2="438" y2="24"></line>
+                  <line x1="56" y1="64" x2="438" y2="64"></line>
+                  <line x1="56" y1="104" x2="438" y2="104"></line>
+                  <line x1="56" y1="144" x2="438" y2="144"></line>
+                  <line x1="56" y1="176" x2="438" y2="176"></line>
+                </g>
+                <!-- Y-axis Labels -->
+                <g class="chart-axis-text">
+                  <text x="48" y="28" text-anchor="end">400k</text>
+                  <text x="48" y="68" text-anchor="end">300k</text>
+                  <text x="48" y="108" text-anchor="end">200k</text>
+                  <text x="48" y="148" text-anchor="end">100k</text>
+                  <text x="48" y="180" text-anchor="end">0</text>
+                </g>
+                <!-- X-axis Labels -->
+                <g class="chart-axis-text">
+                  <text x="56" y="196" text-anchor="middle">76 KB</text>
+                  <text x="151" y="196" text-anchor="middle">106 KB</text>
+                  <text x="247" y="196" text-anchor="middle">136 KB</text>
+                  <text x="342" y="196" text-anchor="middle">166 KB</text>
+                  <text x="438" y="196" text-anchor="end">195.9 KB</text>
+                </g>
+
+                <!-- Shaded Savings Area -->
+                <polygon points="56,120 438,30 438,157 56,157" fill="rgba(16,185,129,0.08)"/>
+
+                <!-- Naive O(n) dashed curve (illustrative linear storage scaling) -->
+                <line x1="56" y1="120" x2="438" y2="30" stroke="#f43f5e" stroke-width="2.2" stroke-dasharray="6 5" opacity="0.85"/>
+                <text x="438" y="16" text-anchor="end" class="chart-label-rose">Naive O(n) growth</text>
+
+                <!-- PrivateStamping O(1) constant line at 49,893 gas -->
+                <line x1="56" y1="157" x2="438" y2="157" stroke="#10b981" stroke-width="3"/>
+                <text x="68" y="149" class="chart-label-emerald">PrivateStamping: 49,893 gas (constant)</text>
+
+                <!-- Interactive Marker Line & Dots -->
+                <line id="gasMarkerLine" x1="247" y1="24" x2="247" y2="176" stroke="rgba(148,163,184,0.45)" stroke-dasharray="3 3"/>
+                <circle id="gasDotNaive" cx="247" cy="75" r="5" fill="#f43f5e" stroke="#060a12" stroke-width="2"/>
+                <circle id="gasDotZK" cx="247" cy="157" r="6" fill="#10b981" stroke="#060a12" stroke-width="2"/>
+              </svg>
+
+              <div class="slider-control">
+                <label for="payloadSlider" class="font-mono">
+                  Batch Payload: <strong id="payloadVal">136.0 KB</strong>
+                </label>
+                <input type="range" id="payloadSlider" min="76" max="195.9" step="0.1" value="136" aria-label="Simulate batch payload size in kilobytes" />
+              </div>
+
+              <div class="sim-readout font-mono">
+                <div class="sim-stat">
+                  <span>PrivateStamping</span>
+                  <strong class="ok">49,893 gas</strong>
+                </div>
+                <div class="sim-stat">
+                  <span>Est. Linear Ref*</span>
+                  <strong class="rose" id="naiveGasVal">~266,800 gas</strong>
+                </div>
+                <div class="sim-stat">
+                  <span>Gas Advantage</span>
+                  <strong class="cyan" id="savingsPct">~81% lower</strong>
+                </div>
+              </div>
+              <p class="viz-footnote">*49,893 gas is measured directly on Ethereum Sepolia; linear line illustrates proportional payload scaling for comparison.</p>
+            </div>
+
+            <!-- Root Chaining + Immutability SLA Card -->
+            <div class="viz-card">
+              <div class="viz-head">
+                <div>
+                  <h4>Cryptographic Root Chaining &amp; SLAs</h4>
+                  <p class="viz-sub">Detects omitted or reordered audit batches deterministically</p>
+                </div>
+                <span class="font-mono badge-indigo">GROTH16</span>
+              </div>
+
+              <!-- Root Chain Formula Diagram -->
+              <div class="root-chain-visual" aria-label="Poseidon root chaining diagram">
+                <div class="chain-block">
+                  <span class="font-mono cb-tag">Batch N−1</span>
+                  <code class="cb-hash">prevRoot</code>
+                </div>
+                <span class="chain-op">⊕</span>
+                <div class="chain-block active">
+                  <span class="font-mono cb-tag">Batch N</span>
+                  <code class="cb-hash">batchRoot</code>
+                </div>
+                <span class="chain-op">→</span>
+                <div class="chain-block final">
+                  <span class="font-mono cb-tag">On-Chain</span>
+                  <code class="cb-hash">newRoot</code>
+                </div>
+              </div>
+              <div class="formula-box font-mono">
+                newRoot = Poseidon(prevRoot, batchRoot)
+              </div>
+
+              <!-- End-to-End Immutability SLA Bars -->
+              <div class="sla-bars">
+                <div class="sla-row">
+                  <div class="sla-meta">
+                    <span>AWS CloudTrail E2E Immutability</span>
+                    <strong class="font-mono ok">~7 min</strong>
+                  </div>
+                  <div class="sla-track"><div class="sla-fill emerald" style="width: 39%"></div></div>
+                </div>
+                <div class="sla-row">
+                  <div class="sla-meta">
+                    <span>Azure Event Hubs E2E Immutability</span>
+                    <strong class="font-mono cyan">~18 min</strong>
+                  </div>
+                  <div class="sla-track"><div class="sla-fill cyan" style="width: 100%"></div></div>
+                </div>
+              </div>
+
+              <!-- DLQ Fault Isolation Pill -->
+              <div class="dlq-banner">
+                <span class="dlq-icon font-mono">DLQ</span>
+                <div>
+                  <strong>Poison-Pill Isolation Verified</strong>
+                  <p>Malformed payloads diverted safely to Dead-Letter Queue while processing <strong>1,125 valid logs</strong> cleanly.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tech-tags">
+            <span>AWS CloudTrail</span><span>EventBridge</span><span>Lambda (Python/JS)</span><span>Circom</span><span>snarkjs</span><span>Groth16</span><span>Poseidon</span><span>Solidity</span><span>Ethereum Sepolia</span>
+          </div>
+        </article>
+
+        <!-- Two-Column Secondary Architecture Projects -->
+        <div class="projects-two-col">
+          <!-- PROJECT 2: Vayu -->
+          <article class="project-card reveal">
+            <div class="project-meta font-mono">
+              <span class="pill pill-cyan">MSc Project · NCI</span>
+              <span>Sep 2025 – Oct 2026</span>
+            </div>
+            <h3>Vayu — Scalable Real-Time Chat</h3>
+            <p class="project-card-desc">Distributed real-time chat platform featuring end-to-end encryption (E2EE), ASGI HTTP + WebSocket routing, Redis caching, private ledger integration, and feature-flagged AWS backends.</p>
+
+            <!-- Custom Architecture SVG -->
+            <div class="mini-arch">
+              <svg viewBox="0 0 420 190" class="arch-svg" role="img" aria-label="Vayu ASGI WebSocket and AWS architecture diagram">
+                <!-- Client -->
+                <rect x="12" y="66" width="84" height="58" rx="10" class="svg-node" />
+                <text x="54" y="91" text-anchor="middle" class="svg-node-title">E2EE Clients</text>
+                <text x="54" y="106" text-anchor="middle" class="svg-node-sub">HTTP + WSS</text>
+
+                <!-- Arrow -->
+                <line x1="96" y1="95" x2="128" y2="95" stroke="#22d3ee" stroke-width="2" />
+                <circle r="3" fill="#22d3ee"><animateMotion dur="2s" repeatCount="indefinite" path="M 96 95 L 128 95"/></circle>
+
+                <!-- ASGI Core -->
+                <rect x="128" y="42" width="128" height="106" rx="12" class="svg-node svg-node-hub" />
+                <text x="192" y="64" text-anchor="middle" class="svg-zone-label">ASGI / DAPHNE</text>
+                <rect x="140" y="74" width="104" height="24" rx="6" class="svg-inner-chip"/>
+                <text x="192" y="90" text-anchor="middle" class="svg-chip-text">Django + DRF API</text>
+                <rect x="140" y="104" width="104" height="24" rx="6" class="svg-inner-chip"/>
+                <text x="192" y="120" text-anchor="middle" class="svg-chip-text">Token Auth WS</text>
+
+                <!-- Connectors to right stack -->
+                <path d="M 256 75 L 288 40" stroke="#10b981" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <path d="M 256 95 L 288 95" stroke="#22d3ee" stroke-width="1.6"/>
+                <path d="M 256 115 L 288 150" stroke="#818cf8" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+                <!-- Data & AWS Stack -->
+                <rect x="288" y="18" width="120" height="40" rx="8" class="svg-node"/>
+                <text x="348" y="36" text-anchor="middle" class="svg-node-title">Redis &amp; SQLite</text>
+                <text x="348" y="49" text-anchor="middle" class="svg-node-sub">Cache + Channels</text>
+
+                <rect x="288" y="75" width="120" height="40" rx="8" class="svg-node"/>
+                <text x="348" y="93" text-anchor="middle" class="svg-node-title">DynamoDB (×5)</text>
+                <text x="348" y="106" text-anchor="middle" class="svg-node-sub">Feature-flagged</text>
+
+                <rect x="288" y="132" width="120" height="40" rx="8" class="svg-node"/>
+                <text x="348" y="150" text-anchor="middle" class="svg-node-title">Kinesis &amp; S3</text>
+                <text x="348" y="163" text-anchor="middle" class="svg-node-sub">Analytics &amp; Logs</text>
+              </svg>
+            </div>
+
+            <ul class="bullet-compact">
+              <li>Wired Django, DRF, and Django Channels/Daphne ASGI routing with custom token-authentication WebSocket middleware.</li>
+              <li>Structured env-var AWS settings supporting local Docker DynamoDB endpoints, Kinesis Data Streams (<code>chat-analytics</code>), and S3 (<code>chat-logs-bucket</code>).</li>
+            </ul>
+
+            <div class="tech-tags">
+              <span>Python</span><span>Django Channels</span><span>Daphne</span><span>WebSockets</span><span>Redis</span><span>Docker</span><span>DynamoDB</span><span>Kinesis</span><span>S3</span>
+            </div>
+          </article>
+
+          <!-- PROJECT 3: Mate Duel (Live on same EC2!) -->
+          <article class="project-card featured-live reveal">
+            <div class="project-meta font-mono">
+              <span class="pill pill-emerald">● LIVE PRODUCTION</span>
+              <span>chess.parag.uk</span>
+            </div>
+            <h3>Mate Duel — Real-Time Chess Arena</h3>
+            <p class="project-card-desc">A minimalist, real-time 1v1 checkmate puzzle duel running on the exact same AWS EC2 instance &amp; Caddy reverse proxy powering this portfolio.</p>
+
+            <!-- Custom Cloud Infra SVG -->
+            <div class="mini-arch">
+              <svg viewBox="0 0 420 190" class="arch-svg" role="img" aria-label="Mate Duel Terraform, Cloudflare, EC2, and Caddy hosting architecture">
+                <!-- Cloudflare Edge -->
+                <rect x="12" y="54" width="102" height="82" rx="10" class="svg-node" />
+                <text x="63" y="80" text-anchor="middle" class="svg-node-title">Cloudflare</text>
+                <text x="63" y="96" text-anchor="middle" class="svg-node-sub">DNS · HTTPS</text>
+                <text x="63" y="110" text-anchor="middle" class="svg-node-sub">DDoS · GeoIP</text>
+
+                <!-- Arrow -->
+                <line x1="114" y1="95" x2="146" y2="95" stroke="#10b981" stroke-width="2" />
+                <circle r="3" fill="#10b981"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 114 95 L 146 95"/></circle>
+
+                <!-- EC2 Box -->
+                <rect x="146" y="20" width="260" height="150" rx="12" class="svg-zone" />
+                <text x="160" y="38" class="svg-zone-label">AWS EC2 (t3.micro · UBUNTU 24.04 · IMDSv2)</text>
+
+                <!-- Caddy -->
+                <rect x="162" y="54" width="90" height="82" rx="10" class="svg-node svg-node-hub" />
+                <text x="207" y="82" text-anchor="middle" class="svg-node-title">Caddy</text>
+                <text x="207" y="98" text-anchor="middle" class="svg-node-sub">Reverse Proxy</text>
+                <text x="207" y="112" text-anchor="middle" class="svg-node-sub">WS + Static</text>
+
+                <!-- Split arrows -->
+                <path d="M 252 80 L 284 72" stroke="#22d3ee" stroke-width="1.6"/>
+                <path d="M 252 110 L 284 128" stroke="#10b981" stroke-width="1.6"/>
+
+                <!-- Node App -->
+                <rect x="284" y="52" width="108" height="44" rx="8" class="svg-node"/>
+                <text x="338" y="71" text-anchor="middle" class="svg-node-title">Node 22 + Socket</text>
+                <text x="338" y="85" text-anchor="middle" class="svg-node-sub">15k Puzzles · Elo</text>
+
+                <!-- Portfolio Static -->
+                <rect x="284" y="108" width="108" height="44" rx="8" class="svg-node"/>
+                <text x="338" y="127" text-anchor="middle" class="svg-node-title" style="font-size: 8.3px;">portfolio.parag.uk</text>
+                <text x="338" y="141" text-anchor="middle" class="svg-node-sub">Zero RAM Overhead</text>
+              </svg>
+            </div>
+
+            <ul class="bullet-compact">
+              <li>Provisioned via Terraform with encrypted <code>gp3</code> storage, IMDSv2 enforcement, strict CSP headers, and WebSocket rate limiting.</li>
+              <li>Automated zero-SSH deploys using a <code>systemd</code> timer polling GitHub every 60s for clean updates.</li>
+            </ul>
+
+            <div class="card-footer-actions">
+              <a href="https://chess.parag.uk" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">Play Live ↗</a>
+              <a href="https://github.com/ParagVadher/mate-duel" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary">Source Code ↗</a>
+            </div>
+
+            <div class="tech-tags">
+              <span>Terraform</span><span>AWS EC2</span><span>Caddy</span><span>Cloudflare</span><span>Node.js 22</span><span>Socket.io</span><span>React</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE TIMELINE -->
+    <section class="section" id="experience">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow font-mono">03 / EXPERIENCE &amp; TRACK RECORD</span>
+          <h2>4+ years keeping <span class="gradient-text">production resilient</span></h2>
+          <p class="section-sub">Hands-on enterprise operations across multi-region AWS, rotational Azure coverage, Linux server hardening, and incident response.</p>
+        </div>
+
+        <div class="timeline">
+          <!-- Role 1 -->
+          <article class="timeline-item reveal">
+            <div class="timeline-marker">
+              <span class="marker-dot emerald"></span>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-top">
+                <div>
+                  <h3>eClinicalWorks India Private Limited</h3>
+                  <div class="role-title">NOC / Cloud Engineer</div>
+                </div>
+                <div class="timeline-meta font-mono">
+                  <span class="pill pill-emerald">All Star 2024</span>
+                  <span class="date-range">Jan 2023 – Aug 2025</span>
+                </div>
+              </div>
+
+              <div class="exp-grid">
+                <div class="exp-block">
+                  <strong>Zero-Downtime Migration</strong>
+                  <p>Spearheaded an enterprise Windows Server upgrade &amp; migration of 20+ servers across 2 regions (multi-region, multi-AZ AWS) in Sept 2023, guaranteeing HA and fault tolerance.</p>
+                </div>
+                <div class="exp-block">
+                  <strong>Priority SLAs &amp; Alerting</strong>
+                  <p>Exclusively handled priority SLAs for AWS infrastructure while working rotational coverage on Azure alerts.</p>
+                </div>
+                <div class="exp-block">
+                  <strong>Cloud Security &amp; IAM</strong>
+                  <p>Led vulnerability assessments and threat mitigation; administered least-privilege RBAC, IAM Identity Center (SSO), and SSL/TLS certificates across network, server, cloud, and storage teams.</p>
+                </div>
+                <div class="exp-block">
+                  <strong>FinOps, DR &amp; Observability</strong>
+                  <p>Built Python (<code>boto3</code>)/Bash Lambda automation for EC2 cost optimization, managed automated DR incremental backups, and maintained monitoring via CloudWatch, Datadog, and New Relic.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Role 2 -->
+          <article class="timeline-item reveal">
+            <div class="timeline-marker">
+              <span class="marker-dot cyan"></span>
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-top">
+                <div>
+                  <h3>Newfold Digital, Inc. <span class="muted-paren">(prev. Endurance International Group)</span></h3>
+                  <div class="role-title">Site Reliability Engineer</div>
+                </div>
+                <div class="timeline-meta font-mono">
+                  <span class="pill pill-cyan">99.9% SLA</span>
+                  <span class="date-range">Jun 2020 – Jul 2022</span>
+                </div>
+              </div>
+
+              <div class="exp-grid">
+                <div class="exp-block">
+                  <strong>Linux Hardening &amp; Provisioning</strong>
+                  <p>Provisioned and maintained security-hardened RHEL and CentOS virtual servers adhering to enterprise policies; trained peers on Linux tooling.</p>
+                </div>
+                <div class="exp-block">
+                  <strong>HA Infrastructure &amp; Load Balancing</strong>
+                  <p>Administered Cloud, VPS, and Dedicated servers focusing on load balancing, capacity planning, optimization, and SLA reporting—maintaining a 99.9% SLA with the team.</p>
+                </div>
+                <div class="exp-block">
+                  <strong>Automation &amp; Performance RCA</strong>
+                  <p>Authored Bash automation for mail log diagnostics; performed Apache traffic analysis, performance tuning, and root cause analysis (RCA).</p>
+                </div>
+                <div class="exp-block">
+                  <strong>DR, Incident Response &amp; ITSM</strong>
+                  <p>Managed automated backup/DR workflows, mitigated server abuse incidents, and drove production support via ServiceNow and JIRA escalations.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE SKILLS CONSTELLATION -->
+    <section class="section section-alt" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow font-mono">04 / TECHNICAL CAPABILITIES</span>
+          <h2>Interactive <span class="gradient-text">Skill Matrix</span></h2>
+          <p class="section-sub">Select any domain on the radar chart or category tabs to inspect technologies across cloud, reliability, security, code, and cryptography.</p>
+        </div>
+
+        <div class="skills-layout reveal">
+          <!-- Left: SVG 7-Axis Radar -->
+          <div class="radar-panel">
+            <svg id="skillsRadar" viewBox="0 0 460 350" class="radar-svg" role="img" aria-label="7-axis technical capability radar chart">
+              <!-- Generated dynamically by app.js for crisp geometry and interactivity -->
+            </svg>
+            <div class="learning-bar font-mono">
+              <span class="pulse-dot-amber" aria-hidden="true"></span>
+              <span>Currently Learning: <strong>Kubernetes</strong> · <strong>OpenShift</strong></span>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Domain Filter & Chips -->
+          <div class="skills-browser">
+            <div class="domain-tabs" id="domainTabs" role="tablist" aria-label="Skill categories">
+              <!-- Populated by app.js -->
+            </div>
+            <div class="domain-panel" id="domainPanel" role="tabpanel">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDENTIALS & EDUCATION -->
+    <section class="section" id="credentials">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow font-mono">05 / CERTIFICATIONS &amp; EDUCATION</span>
+          <h2>Verified <span class="gradient-text">foundations</span></h2>
+        </div>
+
+        <div class="credentials-grid">
+          <!-- AWS SAA-C03 -->
+          <article class="cred-card aws-theme reveal">
+            <svg viewBox="0 0 80 88" class="cred-shield" aria-hidden="true">
+              <polygon points="40,4 74,23 74,65 40,84 6,65 6,23" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2.2"/>
+              <polygon points="40,14 64,28 64,60 40,74 16,60 16,28" fill="rgba(245,158,11,0.08)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="40" y="43" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#fbbf24">AWS</text>
+              <text x="40" y="57" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#f1f5f9">SAA-C03</text>
+            </svg>
+            <div>
+              <span class="font-mono cred-date">CERTIFIED · OCT 2024</span>
+              <h3>AWS Certified Solutions Architect – Associate</h3>
+              <p>Amazon Web Services · Multi-region architecture, HA/DR, IAM, cost optimization &amp; security design.</p>
+            </div>
+          </article>
+
+          <!-- Azure AZ-900 -->
+          <article class="cred-card azure-theme reveal">
+            <svg viewBox="0 0 80 88" class="cred-shield" aria-hidden="true">
+              <polygon points="40,4 74,23 74,65 40,84 6,65 6,23" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="2.2"/>
+              <polygon points="40,14 64,28 64,60 40,74 16,60 16,28" fill="rgba(34,211,238,0.08)" stroke="#67e8f9" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="40" y="43" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#67e8f9">AZURE</text>
+              <text x="40" y="57" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#f1f5f9">AZ-900</text>
+            </svg>
+            <div>
+              <span class="font-mono cred-date">CERTIFIED · NOV 2026</span>
+              <h3>Microsoft Certified: Azure Fundamentals</h3>
+              <p>Microsoft · Core Azure services, cloud governance, monitoring, security &amp; multi-cloud readiness.</p>
+            </div>
+          </article>
+
+          <!-- MSc Cloud Computing -->
+          <article class="cred-card edu-card reveal">
+            <div class="edu-badge font-mono">1:1</div>
+            <div>
+              <span class="font-mono cred-date">SEP 2025 – OCT 2026 · DUBLIN, IRELAND</span>
+              <h3>MSc in Cloud Computing — First Class Honours</h3>
+              <p>National College of Ireland, Co. Dublin · Research focus on ZK-proof cloud log auditing (<em>PrivateStamping</em>) &amp; scalable E2EE distributed systems (<em>Vayu</em>).</p>
+            </div>
+          </article>
+
+          <!-- BE IT -->
+          <article class="cred-card edu-card reveal">
+            <div class="edu-badge font-mono be">BE</div>
+            <div>
+              <span class="font-mono cred-date">AUG 2016 – MAY 2020 · MUMBAI, INDIA</span>
+              <h3>Bachelor of Engineering in Information Technology</h3>
+              <p>M.H. Saboo Siddik College of Engineering, University of Mumbai.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section class="section contact-section" id="contact">
+      <div class="container">
+        <div class="contact-card reveal">
+          <div class="contact-glow" aria-hidden="true"></div>
+          <div class="contact-top">
+            <div>
+              <span class="eyebrow font-mono">06 / CONNECT</span>
+              <h2>Let's build <span class="gradient-text">resilient cloud systems</span></h2>
+              <p class="section-sub">Based in Dublin, Ireland and authorized to work under <strong>Stamp 1G</strong> graduate permission. Open to Cloud Engineer, SRE, DevOps, and Cloud Security roles.</p>
+            </div>
+            <div class="availability-chip font-mono">
+              <span class="pulse-ring" aria-hidden="true"></span>
+              <span>OPEN TO OPPORTUNITIES</span>
+            </div>
+          </div>
+
+          <div class="contact-grid">
+            <button type="button" class="contact-tile copy-trigger" data-copy="vadherparag@gmail.com" data-label="Email copied!">
+              <span class="tile-icon">✉</span>
+              <span class="tile-label font-mono">EMAIL · CLICK TO COPY</span>
+              <strong>vadherparag@gmail.com</strong>
+            </button>
+
+            <button type="button" class="contact-tile copy-trigger" data-copy="+353 89 207 5590" data-label="Phone number copied!">
+              <span class="tile-icon">☏</span>
+              <span class="tile-label font-mono">PHONE · CLICK TO COPY</span>
+              <strong>+353 89 207 5590</strong>
+            </button>
+
+            <a href="https://linkedin.com/in/parag-vadher" target="_blank" rel="noopener noreferrer" class="contact-tile">
+              <span class="tile-icon">in</span>
+              <span class="tile-label font-mono">LINKEDIN</span>
+              <strong>/in/parag-vadher ↗</strong>
+            </a>
+
+            <a href="https://github.com/ParagVadher" target="_blank" rel="noopener noreferrer" class="contact-tile">
+              <span class="tile-icon">⌘</span>
+              <span class="tile-label font-mono">GITHUB</span>
+              <strong>@ParagVadher · @paragv0 ↗</strong>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-mark small" aria-hidden="true">PV</span>
+        <span class="font-mono">© <span id="yearNow">2026</span> Parag Vadher · Dublin, Ireland</span>
+      </div>
+      <div class="footer-right font-mono">
+        <span>Self-hosted on AWS EC2 + Caddy</span>
+        <span class="sep">·</span>
+        <a href="https://chess.parag.uk" target="_blank" rel="noopener noreferrer">chess.parag.uk ↗</a>
+        <span class="sep">·</span>
+        <a href="https://github.com/paragv0" target="_blank" rel="noopener noreferrer">github.com/paragv0 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast font-mono" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
