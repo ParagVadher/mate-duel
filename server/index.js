@@ -4,7 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { Server } from 'socket.io';
+import { Chess } from 'chess.js';
 import { sanitizeRating } from './elo.js';
+import { importGamePgnFromUrl } from './gameImport.js';
 import { DURATION_BY_MATE_IN, GameManager } from './gameManager.js';
 import { MatchmakingQueue, sanitizeCountryCode } from './matchmaking.js';
 import { getPuzzleBreakdown, getPuzzleCount, getRandomPuzzle } from './puzzles.js';
@@ -92,7 +94,8 @@ app.use((_req, res, next) => {
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+      "worker-src 'self' blob:",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data:",
@@ -159,6 +162,44 @@ app.get('/api/puzzle', (req, res) => {
     solution: puzzle.solution,
     durationMs: DURATION_BY_MATE_IN[mateIn] || 15000,
   });
+});
+
+const importRateLimits = new Map();
+
+function checkImportRateLimit(ip) {
+  const now = Date.now();
+  const windowMs = 5 * 60 * 1000;
+  const maxReqs = 20;
+  const rec = importRateLimits.get(ip);
+  if (!rec || now >= rec.resetAt) {
+    importRateLimits.set(ip, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  rec.count += 1;
+  return rec.count <= maxReqs;
+}
+
+app.get('/api/import-game', async (req, res) => {
+  const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+  const ip =
+    String(req.headers['cf-connecting-ip'] || req.ip || 'unknown')
+      .split(',')[0]
+      .trim();
+
+  if (!checkImportRateLimit(ip)) {
+    return res.status(429).json({
+      error: 'Too many game import requests. Please wait a minute and try again.',
+    });
+  }
+
+  try {
+    const result = await importGamePgnFromUrl(rawUrl, Chess);
+    return res.json(result);
+  } catch (err) {
+    return res.status(400).json({
+      error: err?.message || 'Could not import game from URL.',
+    });
+  }
 });
 
 if (fs.existsSync(portfolioDir)) {

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ChessBoardView } from './components/ChessBoardView.jsx';
 import { PlayerBar } from './components/PlayerBar.jsx';
+import { ReviewView } from './components/ReviewView.jsx';
 import { SettingsMenu } from './components/SettingsMenu.jsx';
+import { useGameReview } from './hooks/useGameReview.js';
 import { useGameSocket } from './hooks/useGameSocket.js';
 import { useSoloMode } from './hooks/useSoloMode.js';
 import { loadStoredBoardTheme, saveStoredBoardTheme } from './utils/boardThemes.js';
@@ -152,8 +154,9 @@ export default function App() {
   } = useGameSocket();
 
   const solo = useSoloMode(soundEnabled);
+  const review = useGameReview();
 
-  const [mode, setMode] = useState('duel'); // 'duel' | 'solo'
+  const [mode, setMode] = useState('duel'); // 'duel' | 'solo' | 'review'
   const [reviewMatch, setReviewMatch] = useState(null);
   const [reviewIndex, setReviewIndex] = useState(null);
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
@@ -163,6 +166,7 @@ export default function App() {
   const [maxBoardSize, setMaxBoardSize] = useState(computeMaxBoardSize);
 
   const isSolo = mode === 'solo';
+  const isReviewMode = mode === 'review';
 
   const switchMode = (nextMode) => {
     if (nextMode === mode) return;
@@ -172,11 +176,17 @@ export default function App() {
     setReviewIndex(null);
     if (nextMode === 'solo') {
       if (phase === 'queuing') leaveQueue();
+      review.cancelAnalysis();
       setMode('solo');
       if (solo.phase === 'idle') {
         solo.nextPuzzle();
       }
+    } else if (nextMode === 'review') {
+      if (phase === 'queuing') leaveQueue();
+      solo.resetView();
+      setMode('review');
     } else {
+      review.cancelAnalysis();
       solo.resetView();
       setMode('duel');
     }
@@ -629,6 +639,13 @@ export default function App() {
           >
             Play Duel
           </button>
+          <button
+            type="button"
+            className="primary-btn secondary"
+            onClick={() => switchMode('review')}
+          >
+            Review Game
+          </button>
         </>
       ) : null}
 
@@ -719,6 +736,13 @@ export default function App() {
             onClick={() => switchMode('solo')}
           >
             Play Solo
+          </button>
+          <button
+            type="button"
+            className="primary-btn secondary"
+            onClick={() => switchMode('review')}
+          >
+            Review Game
           </button>
         </>
       ) : null}
@@ -857,6 +881,13 @@ export default function App() {
           >
             Play Solo
           </button>
+          <button
+            type="button"
+            className="primary-btn secondary"
+            onClick={() => switchMode('review')}
+          >
+            Review Game
+          </button>
         </>
       ) : null}
 
@@ -865,6 +896,30 @@ export default function App() {
       ) : null}
     </section>
   );
+
+  if (isReviewMode) {
+    return (
+      <ReviewView
+        review={review}
+        brandNode={
+          <div className="brand">
+            <BrandMark size={40} />
+            <span className="brand-title">
+              Mate <span className="brand-duel">Duel</span>
+            </span>
+          </div>
+        }
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        boardTheme={boardTheme}
+        onSelectBoardTheme={setBoardTheme}
+        soundEnabled={soundEnabled}
+        onToggleSound={toggleSound}
+        onBackToDuel={() => switchMode('duel')}
+        effectiveBoardSize={effectiveBoardSize}
+      />
+    );
+  }
 
   return (
     <main className="app-shell">
