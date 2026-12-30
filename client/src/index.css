@@ -2072,3 +2072,148 @@ button:focus-visible {
     max-height: 260px;
   }
 }
+
+/* ============================================================================
+   Live 1v1 Chess vs Strangers
+   ============================================================================ */
+
+.live-lobby-card {
+  gap: 12px;
+}
+
+.live-tc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.live-tc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.live-tc-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-elevated);
+}
+
+.live-tc-btn.active {
+  border-color: var(--primary);
+  background: var(--surface-elevated);
+}
+
+.live-tc-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.live-tc-btn.active .live-tc-label {
+  color: var(--primary);
+}
+
+.live-tc-desc {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.live-rating-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.live-rating-row strong {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.live-bar {
+  padding: 12px 15px;
+}
+
+.live-clock {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  min-width: 78px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.live-clock.running {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+
+.live-clock.low {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+.live-movelist {
+  max-height: 260px;
+}
+
+.live-move-cell {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  padding: 4px 6px;
+}
+
+.live-game-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.live-resign-confirm {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+.live-resign-confirm:hover:not(:disabled) {
+  background: #b84239;
+  border-color: #b84239;
+}
+
+.live-draw-banner {
+  gap: 10px;
+  padding: 12px 14px;
+  border-color: var(--primary);
+}
+
+.live-draw-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.live-draw-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

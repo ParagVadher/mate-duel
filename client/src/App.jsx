@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { ChessBoardView } from './components/ChessBoardView.jsx';
+import { LiveChessView } from './components/LiveChessView.jsx';
 import { PlayerBar } from './components/PlayerBar.jsx';
 import { ReviewView } from './components/ReviewView.jsx';
 import { SettingsMenu } from './components/SettingsMenu.jsx';
 import { useGameReview } from './hooks/useGameReview.js';
 import { useGameSocket } from './hooks/useGameSocket.js';
+import { useLiveChess } from './hooks/useLiveChess.js';
 import { useSoloMode } from './hooks/useSoloMode.js';
 import { loadStoredBoardTheme, saveStoredBoardTheme } from './utils/boardThemes.js';
 import { countryCodeToFlag } from './utils/country.js';
@@ -118,6 +120,11 @@ function pickInitialReviewIndex(history) {
   return firstMissed !== -1 ? firstMissed : 0;
 }
 
+function LiveChessContainer(props) {
+  const live = useLiveChess(props.soundEnabled);
+  return <LiveChessView live={live} {...props} />;
+}
+
 export default function App() {
   const {
     connected,
@@ -156,7 +163,7 @@ export default function App() {
   const solo = useSoloMode(soundEnabled);
   const review = useGameReview();
 
-  const [mode, setMode] = useState('duel'); // 'duel' | 'solo' | 'review'
+  const [mode, setMode] = useState('duel'); // 'duel' | 'solo' | 'review' | 'live'
   const [reviewMatch, setReviewMatch] = useState(null);
   const [reviewIndex, setReviewIndex] = useState(null);
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
@@ -167,6 +174,7 @@ export default function App() {
 
   const isSolo = mode === 'solo';
   const isReviewMode = mode === 'review';
+  const isLiveMode = mode === 'live';
 
   const switchMode = (nextMode) => {
     if (nextMode === mode) return;
@@ -185,11 +193,23 @@ export default function App() {
       if (phase === 'queuing') leaveQueue();
       solo.resetView();
       setMode('review');
+    } else if (nextMode === 'live') {
+      if (phase === 'queuing') leaveQueue();
+      review.cancelAnalysis();
+      solo.resetView();
+      setMode('live');
     } else {
       review.cancelAnalysis();
       solo.resetView();
       setMode('duel');
     }
+  };
+
+  const handleOpenPgnInReview = (pgn) => {
+    unlockAudio();
+    setMode('review');
+    review.setInput(pgn);
+    review.startReview(pgn, review.depth);
   };
 
   // Allow Enter / Space to jump to next puzzle in Solo once finished.
@@ -740,6 +760,13 @@ export default function App() {
           <button
             type="button"
             className="primary-btn secondary"
+            onClick={() => switchMode('live')}
+          >
+            Play Chess
+          </button>
+          <button
+            type="button"
+            className="primary-btn secondary"
             onClick={() => switchMode('review')}
           >
             Review Game
@@ -884,6 +911,13 @@ export default function App() {
           <button
             type="button"
             className="primary-btn secondary"
+            onClick={() => switchMode('live')}
+          >
+            Play Chess
+          </button>
+          <button
+            type="button"
+            className="primary-btn secondary"
             onClick={() => switchMode('review')}
           >
             Review Game
@@ -896,6 +930,30 @@ export default function App() {
       ) : null}
     </section>
   );
+
+  if (isLiveMode) {
+    return (
+      <LiveChessContainer
+        brandNode={
+          <div className="brand">
+            <BrandMark size={40} />
+            <span className="brand-title">
+              Mate <span className="brand-duel">Duel</span>
+            </span>
+          </div>
+        }
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        boardTheme={boardTheme}
+        onSelectBoardTheme={setBoardTheme}
+        soundEnabled={soundEnabled}
+        onToggleSound={toggleSound}
+        onBackToDuel={() => switchMode('duel')}
+        onReviewPgn={handleOpenPgnInReview}
+        effectiveBoardSize={effectiveBoardSize}
+      />
+    );
+  }
 
   if (isReviewMode) {
     return (

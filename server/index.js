@@ -8,6 +8,7 @@ import { Chess } from 'chess.js';
 import { sanitizeRating } from './elo.js';
 import { importGamePgnFromUrl } from './gameImport.js';
 import { DURATION_BY_MATE_IN, GameManager } from './gameManager.js';
+import { LiveChessManager } from './liveChessManager.js';
 import { MatchmakingQueue, sanitizeCountryCode } from './matchmaking.js';
 import { getPuzzleBreakdown, getPuzzleCount, getRandomPuzzle } from './puzzles.js';
 
@@ -137,6 +138,12 @@ const matchmaking = new MatchmakingQueue({
   },
 });
 
+const liveChess = new LiveChessManager({
+  emitToSocket: (socketId, event, payload) => {
+    io.to(socketId).emit(event, payload);
+  },
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
@@ -144,6 +151,8 @@ app.get('/api/health', (_req, res) => {
     breakdown: getPuzzleBreakdown(),
     queueSize: matchmaking.getSize(),
     activeRooms: gameManager.getActiveRoomCount(),
+    liveQueues: liveChess.getQueueCounts(),
+    liveRooms: liveChess.getActiveRoomCount(),
   });
 });
 
@@ -275,6 +284,8 @@ io.on('connection', (socket) => {
   const allowJoinQueue = createRateLimiter(5, 10000);
   const allowLeaveQueue = createRateLimiter(10, 10000);
   const allowSubmitMove = createRateLimiter(12, 10000);
+  const allowLiveMove = createRateLimiter(25, 10000);
+  const allowLiveAction = createRateLimiter(10, 10000);
 
   /*
   const cfCountry = socket.handshake.headers?.['cf-ipcountry'];
@@ -314,6 +325,49 @@ io.on('connection', (socket) => {
     gameManager.submitMove(socket.id, sanitized);
   });
 
+  // --- Live 1v1 Chess vs Strangers ---
+  socket.on('live_join_queue', (payload = {}) => {
+    if (!allowJoinQueue()) return;
+    if (!payload || typeof payload !== 'object') return;
+    if (gameManager.isInGame(socket.id) || liveChess.isInGame(socket.id)) return;
+    matchmaking.dequeue(socket.id);
+
+    const rating = sanitizeRating(payload.rating);
+    const cfCountry = socket.handshake.headers?.['cf-ipcountry'];
+    const country = sanitizeCountryCode(cfCountry) || sanitizeCountryCode(payload.country);
+    liveChess.enqueue(socket.id, rating, country, payload.timeControl);
+  });
+
+  socket.on('live_leave_queue', () => {
+    if (!allowLeaveQueue()) return;
+    liveChess.dequeue(socket.id);
+  });
+
+  socket.on('live_move', (payload) => {
+    if (!allowLiveMove()) return;
+    const sanitized = sanitizeMovePayload(payload);
+    if (!sanitized) return;
+    liveChess.submitMove(socket.id, sanitized);
+  });
+
+  socket.on('live_resign', (payload = {}) => {
+    if (!allowLiveAction()) return;
+    const roomId = typeof payload?.roomId === 'string' ? payload.roomId : null;
+    liveChess.resign(socket.id, roomId);
+  });
+
+  socket.on('live_offer_draw', (payload = {}) => {
+    if (!allowLiveAction()) return;
+    const roomId = typeof payload?.roomId === 'string' ? payload.roomId : null;
+    liveChess.offerDraw(socket.id, roomId);
+  });
+
+  socket.on('live_respond_draw', (payload = {}) => {
+    if (!allowLiveAction()) return;
+    const roomId = typeof payload?.roomId === 'string' ? payload.roomId : null;
+    liveChess.respondDraw(socket.id, roomId, Boolean(payload?.accept));
+  });
+
   socket.on('disconnect', () => {
     const ip = socket.data.clientIp;
     if (ip) {
@@ -330,6 +384,7 @@ io.on('connection', (socket) => {
     */
     matchmaking.dequeue(socket.id);
     gameManager.handleDisconnect(socket.id);
+    liveChess.handleDisconnect(socket.id);
   });
 });
 
